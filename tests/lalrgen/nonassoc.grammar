@@ -1,0 +1,6 @@
+/* A nonassoc operator. "1 < 2 < 3" must be a syntax error. */
+%prefix cmp
+%token NUM
+%nonassoc LT
+%%
+expr : expr LT expr | NUM ;

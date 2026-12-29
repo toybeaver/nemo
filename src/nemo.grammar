@@ -1,0 +1,398 @@
+/*
+ * nemo grammar, version 1. DRAFT 4 FOR REVIEW.
+ *
+ * This file has no actions yet.
+ *
+ * Lexical rules
+ * -------------
+ *
+ * Comments:
+ *     #  ...        to the end of the line
+ *     ## ... ##     can contain line breaks; \# in the text is not a delimiter
+ *     "###" is "##" and then "#". "####" opens and closes a comment.
+ *
+ * IDENT    letter or '_', then letters, digits or '_'
+ * INT      decimal digits, or 0x and hex digits, or 0b and binary digits
+ * FLOAT    digits '.' digits. A digit after the '.' is necessary, thus
+ *          "0..10" is INT DOTDOT INT.
+ * CHAR     one character or one escape between single quotes
+ * STRING   characters and escapes between double quotes
+ *
+ * Escapes: \n \r \t \\ \' \" \0 \e \uhhhh \Uhhhhhhhh
+ *
+ * After a DOT, digits are always an INT. Thus "t.0.1" is two tuple
+ * accesses: DOT INT DOT INT, and not DOT FLOAT.
+ *
+ * The longest token wins: "&&" is ANDAND, "<<=" is SHL_ASSIGN, "..." is
+ * ELLIPSIS. The power operator is "$", thus "**" is always two "*".
+ *
+ * Reserved words: fun var if else for loop break continue return struct
+ * union type true false null volatile reg const sizeof alignof _syscall,
+ * and the primitive type names (see prim_type).
+ */
+
+%prefix nemo
+
+%token IDENT "identifier" INT "integer" FLOAT "float" CHAR "character"
+%token STRING "string"
+
+%token FUN "fun" VAR "var" IF "if" ELSE "else" FOR "for" LOOP "loop"
+%token BREAK "break" CONTINUE "continue" RETURN "return"
+%token STRUCT "struct" UNION "union" TYPE "type"
+%token TRUE "true" FALSE "false" NULL_ "null"
+%token VOLATILE "volatile" REG "reg" CONST "const"
+%token SIZEOF "sizeof" ALIGNOF "alignof" SYSCALL "_syscall"
+
+%token UINT8 "uint8" UINT16 "uint16" UINT32 "uint32" UINT64 "uint64"
+%token UINT128 "uint128" USIZE "usize"
+%token INT8 "int8" INT16 "int16" INT32 "int32" INT64 "int64"
+%token INT128 "int128" ISIZE "isize"
+%token FLOAT32 "float32" FLOAT64 "float64" FLOAT128 "float128"
+%token BOOL "bool" CHAR_ "char" STR "str"
+
+%token LPAREN "(" RPAREN ")" LBRACE "{" RBRACE "}" LBRACKET "[" RBRACKET "]"
+%token COMMA "," SEMI ";" COLON ":" DOT "." DOTDOT ".." ELLIPSIS "..."
+%token NOT "!" TILDE "~"
+
+%token ASSIGN "=" PLUS_ASSIGN "+=" MINUS_ASSIGN "-=" STAR_ASSIGN "*="
+%token SLASH_ASSIGN "/=" PERCENT_ASSIGN "%=" POW_ASSIGN "$="
+%token AMP_ASSIGN "&=" PIPE_ASSIGN "|=" CARET_ASSIGN "^="
+%token SHL_ASSIGN "<<=" SHR_ASSIGN ">>="
+
+/*
+ * Operator precedence, lowest first.
+ * UNARY is the level of the prefix operators "-", "!" and "~".
+ * The prefix operators "*", "&", "sizeof" and "alignof" and all suffixes
+ * are stronger than all levels here.
+ */
+%left OROR "||"
+%left ANDAND "&&"
+%nonassoc EQ "==" NE "!=" LT "<" GT ">" LE "<=" GE ">="
+%left PIPE "|"
+%left CARET "^"
+%left AMP "&"
+%left SHL "<<" SHR ">>"
+%left PLUS "+" MINUS "-"
+%left STAR "*" SLASH "/" PERCENT "%"
+%right UNARY
+%right POW "$"
+
+%start program
+
+%%
+
+/* ---- Declarations ---------------------------------------------------- */
+
+program
+    : /* empty */
+    | program top_decl
+    ;
+
+/*
+ * A global variable must have a type. The "const" modifier is valid only
+ * for a global variable. The semantic analysis does these checks.
+ */
+top_decl
+    : fun_decl
+    | struct_decl
+    | union_decl
+    | type_decl
+    | var_decl
+    ;
+
+/* A parameter and a field have no "*name" form: write "name: *T". */
+fun_decl
+    : FUN IDENT LPAREN params_opt RPAREN block
+    | FUN IDENT LPAREN params_opt RPAREN type block
+    ;
+
+params_opt
+    : /* empty */
+    | params
+    ;
+
+params
+    : param
+    | params COMMA param
+    ;
+
+param
+    : IDENT COLON type
+    ;
+
+struct_decl
+    : STRUCT IDENT LBRACE fields RBRACE
+    ;
+
+union_decl
+    : UNION IDENT LBRACE fields RBRACE
+    ;
+
+fields
+    : /* empty */
+    | fields IDENT COLON type SEMI
+    ;
+
+type_decl
+    : TYPE IDENT ASSIGN type SEMI
+    ;
+
+/* ---- Types ----------------------------------------------------------- */
+
+/*
+ * A prefix is stronger than an array suffix:
+ *     *uint8[10]      array of 10 pointers
+ *     &uint8[]        slice of uint8
+ *     &uint8[][10]    array of 10 slices
+ *     &*uint8[]       slice of pointers
+ *     *&uint8[]       pointer to a slice
+ *
+ * A pointer to an array has no direct type notation. Use "var *x: T[N]"
+ * for a variable, and a type alias in other places.
+ *
+ * A function type always has brackets after the parameters:
+ *     fun()[]         returns nothing
+ *     fun()[int32]    returns an int32
+ *     fun()[][10]     array of 10 functions that return nothing
+ */
+type
+    : prefix_type
+    | type LBRACKET INT RBRACKET
+    ;
+
+prefix_type
+    : base_type
+    | STAR prefix_type
+    | AMP prefix_type LBRACKET RBRACKET
+    | ANDAND prefix_type LBRACKET RBRACKET LBRACKET RBRACKET  /* "&&T[][]" */
+    ;
+
+base_type
+    : prim_type
+    | IDENT
+    | LPAREN type COMMA types RPAREN
+    | FUN LPAREN types_opt RPAREN LBRACKET RBRACKET
+    | FUN LPAREN types_opt RPAREN LBRACKET type RBRACKET
+    ;
+
+/* "str" is the type of a string literal. It is the same type as "&uint8[]". */
+prim_type
+    : UINT8 | UINT16 | UINT32 | UINT64 | UINT128 | USIZE
+    | INT8 | INT16 | INT32 | INT64 | INT128 | ISIZE
+    | FLOAT32 | FLOAT64 | FLOAT128
+    | BOOL | CHAR_ | STR
+    ;
+
+types_opt
+    : /* empty */
+    | types
+    ;
+
+types
+    : type
+    | types COMMA type
+    ;
+
+/* ---- Statements ------------------------------------------------------ */
+
+block
+    : LBRACE stmts RBRACE
+    ;
+
+stmts
+    : /* empty */
+    | stmts stmt
+    ;
+
+stmt
+    : var_decl
+    | fun_decl
+    | struct_decl
+    | union_decl
+    | type_decl
+    | if_stmt
+    | for_stmt
+    | LOOP block
+    | BREAK SEMI
+    | CONTINUE SEMI
+    | RETURN SEMI
+    | RETURN value SEMI
+    | SYSCALL SEMI
+    | expr SEMI
+    | expr assign_op value SEMI
+    ;
+
+assign_op
+    : ASSIGN
+    | PLUS_ASSIGN
+    | MINUS_ASSIGN
+    | STAR_ASSIGN
+    | SLASH_ASSIGN
+    | PERCENT_ASSIGN
+    | POW_ASSIGN
+    | AMP_ASSIGN
+    | PIPE_ASSIGN
+    | CARET_ASSIGN
+    | SHL_ASSIGN
+    | SHR_ASSIGN
+    ;
+
+/*
+ * A struct or union literal has no type of its own. It is valid only where
+ * the type is known: the initial value of a variable that has a type, the
+ * right side of "=", an argument, a "return" value, the value of a field in
+ * another literal, and an element of an array literal or a tuple.
+ */
+value
+    : expr
+    | struct_lit
+    ;
+
+var_decl
+    : VAR var_mods_opt declarator COLON type SEMI
+    | VAR var_mods_opt declarator ASSIGN expr SEMI
+    | VAR var_mods_opt declarator COLON type ASSIGN value SEMI
+    ;
+
+/*
+ * Each "*" makes a pointer to the full type that follows:
+ *     var *p: uint8        pointer to uint8
+ *     var **pp: uint8      pointer to a pointer to uint8
+ *     var *a: uint8[10]    pointer to an array of 10 uint8
+ *     var *b: *uint8[10]   pointer to an array of 10 pointers
+ */
+declarator
+    : IDENT
+    | STAR declarator
+    ;
+
+var_mods_opt
+    : /* empty */
+    | LBRACKET var_mods RBRACKET
+    ;
+
+var_mods
+    : var_mod
+    | var_mods COMMA var_mod
+    ;
+
+var_mod
+    : VOLATILE
+    | CONST
+    | REG LBRACKET IDENT RBRACKET
+    ;
+
+if_stmt
+    : IF expr block
+    | IF expr block ELSE block
+    | IF expr block ELSE if_stmt
+    ;
+
+for_stmt
+    : FOR expr block                                /* condition */
+    | FOR IDENT ASSIGN expr DOTDOT expr block       /* number range */
+    | FOR IDENT ASSIGN expr block                   /* elements of a slice */
+    | FOR IDENT COMMA IDENT ASSIGN expr block       /* element, index */
+    ;
+
+/* ---- Expressions ----------------------------------------------------- */
+
+expr
+    : unary
+    | expr OROR expr
+    | expr ANDAND expr
+    | expr EQ expr
+    | expr NE expr
+    | expr LT expr
+    | expr GT expr
+    | expr LE expr
+    | expr GE expr
+    | expr PIPE expr
+    | expr CARET expr
+    | expr AMP expr
+    | expr SHL expr
+    | expr SHR expr
+    | expr PLUS expr
+    | expr MINUS expr
+    | expr STAR expr
+    | expr SLASH expr
+    | expr PERCENT expr
+    | expr POW expr
+    | MINUS expr %prec UNARY
+    | NOT expr %prec UNARY
+    | TILDE expr %prec UNARY
+    ;
+
+unary
+    : postfix
+    | STAR unary                        /* value behind a pointer */
+    | AMP unary                         /* address */
+    | SIZEOF unary                      /* also the name of a struct, */
+    | ALIGNOF unary                     /* a union or a type alias    */
+    | SIZEOF prim_type
+    | ALIGNOF prim_type
+    ;
+
+postfix
+    : primary
+    | postfix DOT IDENT                 /* field, or "len" */
+    | postfix DOT INT                   /* tuple element */
+    | postfix DOT AMP IDENT             /* address of a field */
+    | postfix COLON LBRACE type RBRACE  /* cast */
+    | postfix LPAREN values_opt RPAREN
+    | postfix LBRACKET expr RBRACKET
+    | postfix LBRACKET expr DOTDOT expr RBRACKET   /* these four are */
+    | postfix LBRACKET expr DOTDOT RBRACKET        /* valid only     */
+    | postfix LBRACKET DOTDOT expr RBRACKET        /* after "&"      */
+    | postfix LBRACKET DOTDOT RBRACKET
+    ;
+
+primary
+    : IDENT
+    | INT
+    | FLOAT
+    | CHAR
+    | STRING
+    | TRUE
+    | FALSE
+    | NULL_
+    | LPAREN expr RPAREN
+    | LPAREN value COMMA values RPAREN  /* tuple, two or more elements */
+    | LBRACKET array_items RBRACKET
+    ;
+
+values_opt
+    : /* empty */
+    | values
+    ;
+
+values
+    : value
+    | values COMMA value
+    ;
+
+array_items
+    : array_item
+    | array_items COMMA array_item
+    ;
+
+array_item
+    : value
+    | ELLIPSIS                          /* fill with the 0-value */
+    | ELLIPSIS expr                     /* copy the elements of an array */
+    ;
+
+struct_lit
+    : LBRACE RBRACE
+    | LBRACE field_inits RBRACE
+    | LBRACE field_inits COMMA RBRACE
+    ;
+
+field_inits
+    : field_init
+    | field_inits COMMA field_init
+    ;
+
+field_init
+    : IDENT COLON value
+    ;

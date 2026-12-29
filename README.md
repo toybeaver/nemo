@@ -1,39 +1,22 @@
-# TODO:
+<img src="assets/icon.svg" width="64" height="64" alt="">
 
-### Types
-- [ ] int8
-- [x] int32
-- [ ] int64
-- [ ] uint8
-- [ ] uint32
-- [ ] uint64
-- [ ] float32
-- [ ] float64
-- [x] bool
+# nemo
 
-### Math
-- [x] Sum
-- [x] Sub
-- [x] Mult
-- [x] Divi
-- [ ] Parenthesis
+Created in [T3 Code](https://t3.codes).
 
-### Stmts
-- [x] Variable declaration
-- [x] Variable assignment
-- [x] Function declaration
-- [ ] Function calling
-- [x] Exit kw -> this is temporary just for testing purposes, it will be moved to the std lib later on
-- [x] Bool AND Expressions
-- [x] Bool OR Expressions
-- [ ] ==, <=, >=, <, >
-- [x] If stmts
-- [ ] Elif stmts
-- [ ] Else stmts
-- [ ] Loops** (I need to define how this will look)
-- [ ] Comments (Inline + Multiline)
+## Build
 
-### Quirks
-- [ ] Missing negative number support (I FORGOR)
-- [ ] Better compiler logs/error handling (there's not even line numbers in the reports??)
-- [ ] Real type enforcement
+The build needs a C99 compiler and `make`. There are no other dependencies.
+
+```sh
+make        # build the tools into build/
+make test   # run the tests
+```
+
+## Layout
+
+- `tools/lalrgen/`: the LALR(1) parser generator that makes the parser of the
+  compiler. The grammar file format is in the comment at the top of
+  `lalrgen.c`.
+- `tests/lalrgen/`: tests for the generator. The grammars there are test
+  data and are not nemo syntax.

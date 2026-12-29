@@ -1,0 +1,6 @@
+/* LR(1) but not LALR(1). lalrgen must report a reduce/reduce conflict. */
+%token A B C D E
+%%
+s : A e C | A f D | B f C | B e D ;
+e : E ;
+f : E ;

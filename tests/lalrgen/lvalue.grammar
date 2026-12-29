@@ -1,0 +1,6 @@
+/* LALR(1) but not SLR(1). lalrgen must accept it. */
+%token EQ STAR ID
+%%
+s : l EQ r | r ;
+l : STAR r | ID ;
+r : l ;

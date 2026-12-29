@@ -1,0 +1,4 @@
+/* No precedence. lalrgen must report a shift/reduce conflict. */
+%token NUM PLUS
+%%
+expr : expr PLUS expr | NUM ;
