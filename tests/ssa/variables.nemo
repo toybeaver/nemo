@@ -1,0 +1,29 @@
+# A variable with a simple type is an SSA value. A phi joins two paths.
+fun pick(c: bool) int32 {
+	var x = 1;
+	if c { x = 2; }
+	return x;
+}
+
+# In a loop, the phis are in the block of the condition.
+fun count(n: int32) int32 {
+	var total = 0;
+	for n > 0 {
+		total += n;
+		n -= 1;
+	}
+	return total;
+}
+
+# "&" puts a variable in a stack slot.
+fun address() int32 {
+	var x = 5;
+	var *p = &x;
+	*p = 6;
+	return x;
+}
+
+# "&&" runs the right side only if the left side is true.
+fun both(a: bool, b: bool) bool { return a && b; }
+
+fun main() { }

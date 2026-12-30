@@ -1,0 +1,4 @@
+# error: 3:18: error: -1 does not fit the type uint8
+fun main() {
+	var x: uint8 = -1;
+}

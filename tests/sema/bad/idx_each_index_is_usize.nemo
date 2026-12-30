@@ -1,0 +1,5 @@
+# error: 4:38: error: expected int64, found usize
+fun main() {
+	var a: int32[3];
+	for el, i = &a[..] { var x: int64 = i; }
+}

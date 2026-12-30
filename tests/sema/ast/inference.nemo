@@ -1,0 +1,29 @@
+# The types that the compiler finds without a type notation.
+struct P { x: int32; next: *P; }
+fun pair() (int32, bool) { return (1, true); }
+fun main() {
+	var a = 10;
+	var b = 2.5;
+	var c = 'c';
+	var d = "text";
+	var e = a > 1 && true;
+	var f = [1, 2, 3];
+	var g = &f[1..];
+	var *h = &a;
+	var **i = &h;
+	var j = (1, 2.5, 'x');
+	var k = pair;
+	var l = pair().1;
+	var m = f.len;
+	var n = sizeof a;
+	var o: P = { x: 1 };
+	var *p = o.&x;
+	var q = o.next.next.x;
+	var r = a:{float32};
+	var s = -a $ 2;
+	var t: int64 = 1 + 2 * 3;
+	var u: uint8[4] = [1, ...];
+	var v = ptr_to_slice(h:{*uint8}, 4);
+	for w = 0..10 { var x = w; }
+	for y, z = &f[..] { var *x = y; var k = z; }
+}

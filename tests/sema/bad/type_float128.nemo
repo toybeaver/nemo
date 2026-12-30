@@ -1,0 +1,2 @@
+# error: 2:21: error: 'float128' is not a type
+fun main() { var x: float128; }

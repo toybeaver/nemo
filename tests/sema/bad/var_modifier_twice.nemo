@@ -1,0 +1,4 @@
+# error: 3:16: error: modifier 'volatile' is given two times
+fun main() {
+	var[volatile, volatile] x = 1;
+}

@@ -1,0 +1,14 @@
+# Token edge cases.
+fun main() {
+	a = t.0.1;        ## tuple index twice, not a float ##
+	a = 1.5;
+	for i = 0..10 { }
+	a = &s[1..];
+	a = x&&y;
+	a = x & &y;
+	a = [...b, ...];
+	a = 0x1F + 0b101;
+	a = '\'' ; a = "a # b ## c";   ### a = 9; ###
+	a<<=1 ; #### a <<= 2;
+	_x1 = iff + int32x;
+}

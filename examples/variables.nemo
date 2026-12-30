@@ -1,0 +1,28 @@
+# Global variables always have a type. The initial value is optional.
+var counter: int32 = 10;
+var buffer: uint8[64];
+
+# "const" is valid only for a global variable. It can go with "volatile".
+var[const] limit: usize = 4096;
+var[const, volatile] ticks: uint64 = 0;
+
+fun main() {
+	# Without a value, a variable has the 0-value of its type.
+	var x: int32;
+
+	# Without a type, the value gives the type.
+	var y = 10;
+
+	# With both, the value must agree with the type.
+	var z: int64 = 20;
+
+	# Modifiers go in brackets after "var".
+	var[volatile] flag = true;
+	var[volatile] total: int64 = 10;
+
+	# "reg" puts the variable in a register. It needs "volatile".
+	var[volatile, reg[rdi]] first_arg: int64 = 10;
+
+	x = y;
+	z = counter:{int64};
+}

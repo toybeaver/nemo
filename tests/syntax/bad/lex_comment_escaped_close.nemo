@@ -1,0 +1,3 @@
+# error: 2:1: error: the comment has no closing ##
+## the close is escaped \##
+fun main() { }

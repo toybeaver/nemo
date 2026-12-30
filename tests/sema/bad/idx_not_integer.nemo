@@ -1,0 +1,5 @@
+# error: 4:12: error: expected an integer, found bool
+fun main() {
+	var a = [1, 2];
+	var b = a[true];
+}

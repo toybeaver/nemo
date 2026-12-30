@@ -1,0 +1,4 @@
+# error: 3:16: error: unexpected '10', expected ']'
+fun main() {
+	var s: &uint8[10][];
+}

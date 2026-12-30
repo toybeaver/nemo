@@ -1,0 +1,5 @@
+# error: 4:11: error: cannot index int32
+fun main() {
+	var a = 1;
+	var b = a[0];
+}

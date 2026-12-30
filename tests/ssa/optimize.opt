@@ -1,0 +1,42 @@
+fun nemo.init() {
+b0:
+    ret
+}
+fun folded() i32 {
+b0:
+    jmp b1
+b1:
+    jmp b3
+b3:
+    ret 43
+}
+fun unused(i32) i32 {
+b0:
+    %0 = param i32 0
+    %1 = call i32 @side()
+    ret %0
+}
+fun side() i32 {
+b0:
+    ret 1
+}
+fun no_loop(i32) i32 {
+b0:
+    %0 = param i32 0
+    jmp b1
+b1:
+    jmp b3
+b3:
+    ret %0
+}
+fun effects() {
+b0:
+    store i32 $0, 1
+    %0 = load i32 $0, volatile
+    store i32 $1, 2
+    ret
+}
+fun main() {
+b0:
+    ret
+}

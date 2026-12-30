@@ -1,0 +1,102 @@
+struct Point {
+	x: int32;
+	y: int32;
+}
+
+struct Node {
+	value: int32;
+	next: *Node;
+}
+
+fun set(target: *int32, value: int32) { *target = value; }
+
+fun swap(a: *int32, b: *int32) {
+	var t = *a;
+	*a = *b;
+	*b = t;
+}
+
+fun sum(list: *Node) int32 {
+	var total = 0;
+	for list != null {
+		total += list.value;
+		list = list.next;
+	}
+	return total;
+}
+
+fun main() {
+	var x = 10;
+	var *p = &x;
+	show("read", (*p):{int64});
+	*p = 20;
+	show("write", x:{int64});
+	x = 30;
+	show("read again", (*p):{int64});
+	*p += 5;
+	show("compound", x:{int64});
+
+	var **pp = &p;
+	**pp = 40;
+	show("pointer to pointer", x:{int64});
+	var y = 50;
+	*pp = &y;
+	show("changed pointer", (*p):{int64});
+
+	set(&x, 60);
+	show("argument", x:{int64});
+	swap(&x, &y);
+	show("swap", (x * 100 + y):{int64});
+
+	# A struct pointer needs no "*" for a field.
+	var point: Point = { x: 1, y: 2 };
+	var *sp = &point;
+	sp.x = 10;
+	show("field through pointer", (sp.x + sp.y):{int64});
+	var *py = sp.&y;
+	*py = 20;
+	show("address of field", point.y:{int64});
+	var *px = point.&x;
+	*px = 30;
+	show("address of field of variable", point.x:{int64});
+	var whole = *sp;
+	whole.x = 0;
+	show("copy through pointer", (point.x + whole.x):{int64});
+	*sp = { x: 7, y: 8 };
+	show("write struct", (point.x * 10 + point.y):{int64});
+
+	# A linked list.
+	var c: Node = { value: 3 };
+	var b: Node = { value: 2, next: &c };
+	var a: Node = { value: 1, next: &b };
+	show("list", sum(&a):{int64});
+	show("second of list", a.next.next.value:{int64});
+
+	# Pointers to arrays and to elements.
+	var values = [1, 2, 3, 4];
+	var *arr = &values;
+	(*arr)[1] = 20;
+	show("pointer to array", values[1]:{int64});
+	show("length through pointer", (*arr).len:{int64});
+	var *el = &values[2];
+	*el = 30;
+	show("pointer to element", values[2]:{int64});
+
+	# Compare pointers.
+	var *q = &x;
+	var *r = &x;
+	show_b("equal", q == r);
+	show_b("not equal", q != &y);
+	var *empty: int32;
+	show_b("0-value is null", empty == null);
+	show_b("not null", q != null);
+
+	# Bytes of a value.
+	var number: uint32 = 0x11223344;
+	var *bytes = (&number):{*uint8};
+	show_u("low byte", (*bytes):{uint64});
+	*bytes = 0xFF;
+	show_u("changed", number:{uint64});
+	var address = bytes:{usize} + 3;
+	show_u("high byte", (*address:{*uint8}):{uint64});
+}

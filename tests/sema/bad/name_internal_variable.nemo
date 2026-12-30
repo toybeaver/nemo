@@ -1,0 +1,4 @@
+# error: 3:6: error: 'ptr_to_slice' is a function of the compiler
+fun main() {
+	var ptr_to_slice = 1;
+}

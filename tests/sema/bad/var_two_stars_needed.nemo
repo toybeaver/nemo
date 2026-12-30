@@ -1,0 +1,6 @@
+# error: 5:7: error: the value has the type **int32, so the name needs 2 '*'
+fun main() {
+	var a = 1;
+	var *p = &a;
+	var *q = &p;
+}

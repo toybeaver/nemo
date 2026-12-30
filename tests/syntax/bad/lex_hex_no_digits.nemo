@@ -1,0 +1,4 @@
+# error: 3:10: error: the number has no digits
+fun main() {
+	var x = 0x;
+}

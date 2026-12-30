@@ -1,0 +1,5 @@
+# error: 4:13: error: expected isize, found int32
+fun main() {
+	var n: int32 = 3;
+	for i = 0..n { }
+}

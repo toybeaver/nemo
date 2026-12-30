@@ -1,0 +1,5 @@
+# error: 2:22: error: field 'a' is declared two times
+struct T { a: int32; a: bool; }
+fun main() {
+	
+}

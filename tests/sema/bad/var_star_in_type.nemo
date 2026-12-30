@@ -1,0 +1,4 @@
+# error: 3:9: error: write the '*' before the name of the variable
+fun main() {
+	var p: *uint8;
+}

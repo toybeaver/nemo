@@ -1,0 +1,4 @@
+# error: 3:4: error: unexpected '+'
+fun main() {
+	x++;
+}

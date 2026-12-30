@@ -1,0 +1,6 @@
+# error: 5:11: error: cannot cast S to int32
+struct S { a: int32; b: bool; }
+fun main() {
+	var s: S;
+	var x = s:{int32};
+}

@@ -1,0 +1,5 @@
+# error: 4:20: error: register 'rax' has 8 bytes and cannot hold S
+struct S { a: int32; b: bool; }
+fun main() {
+	var[volatile, reg[rax]] x: S;
+}

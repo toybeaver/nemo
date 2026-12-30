@@ -1,0 +1,4 @@
+# error: 2:23: error: the initial value cannot use 'global_x', which has no value yet
+var global_y: int32 = global_x * 2;
+var global_x: int32 = 20;
+fun main() { }

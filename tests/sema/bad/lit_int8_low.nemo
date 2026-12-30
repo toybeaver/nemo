@@ -1,0 +1,4 @@
+# error: 3:17: error: -129 does not fit the type int8
+fun main() {
+	var x: int8 = -129;
+}

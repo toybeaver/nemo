@@ -1,0 +1,6 @@
+# error: 5:11: error: cannot index *(int32[2])
+fun main() {
+	var a = [1, 2];
+	var *p = &a;
+	var b = p[0];
+}

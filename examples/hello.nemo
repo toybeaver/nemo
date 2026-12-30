@@ -1,0 +1,14 @@
+# Writes a message with the Linux "write" system call and no library.
+fun main() {
+	var msg: str = "hello, nemo\n";
+
+	# Each variable is in the register that the system call reads.
+	var[volatile, reg[rax]] number: int64 = 1;      # write
+	var[volatile, reg[rdi]] fd: int64 = 1;          # standard output
+	var[volatile, reg[rsi]] *text: uint8 = &msg[0];
+	var[volatile, reg[rdx]] count: usize = msg.len;
+	_syscall;
+
+	# After the call, "number" reads the result from rax.
+	var written = number;
+}

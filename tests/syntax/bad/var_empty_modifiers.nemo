@@ -1,0 +1,4 @@
+# error: 3:6: error: unexpected ']', expected 'volatile' or 'reg' or 'const'
+fun main() {
+	var[] x = 1;
+}

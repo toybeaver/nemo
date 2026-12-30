@@ -1,0 +1,4 @@
+# error: 3:10: error: the character literal is not valid
+fun main() {
+	var c = '\q';
+}

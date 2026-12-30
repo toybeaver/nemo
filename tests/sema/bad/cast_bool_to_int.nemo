@@ -1,0 +1,4 @@
+# error: 3:14: error: cannot cast bool to int32
+fun main() {
+	var x = true:{int32};
+}

@@ -1,0 +1,5 @@
+# error: 4:11: error: the expression has no value
+fun f() { }
+fun main() {
+	var x = f();
+}

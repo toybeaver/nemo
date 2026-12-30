@@ -1,0 +1,27 @@
+var rax: int64 = 1;
+var rip: int64 = 2;
+var byte: int64 = 3;
+var offset: int64 = 4;
+var xmm0: int64 = 5;
+var al: int64 = 6;
+var st: int64 = 7;
+var L1: int64 = 8;
+var text: int64 = 9;
+var bss: int64 = 10;
+fun ptr() int64 { return 100; }
+fun word() int64 { return 200; }
+fun mod() int64 { return 300; }
+fun not() int64 { return 400; }
+fun shl() int64 { return 500; }
+fun eax() int64 { return 600; }
+fun section() int64 { return 700; }
+fun end() int64 { return 800; }
+fun data() int64 { return 900; }
+fun globl() int64 { return 1000; }
+fun rsp() int64 { return 1100; }
+fun cs() int64 { return 1200; }
+fun main() {
+	show("variables", rax + rip + byte + offset + xmm0 + al + st + L1 + text + bss);
+	var f = rsp;
+	show("functions", ptr() + word() + mod() + not() + shl() + eax() + section() + end() + data() + globl() + f() + cs());
+}

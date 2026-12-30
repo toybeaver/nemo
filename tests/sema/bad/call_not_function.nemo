@@ -1,0 +1,5 @@
+# error: 4:3: error: cannot call int32, which is not a function
+fun main() {
+	var a = 1;
+	a();
+}

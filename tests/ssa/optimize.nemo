@@ -1,0 +1,34 @@
+# All values are constants, so only the "return" stays.
+fun folded() int32 {
+	var a = 6;
+	var b = a * 7;
+	if b > 40 { b += 1; } else { b = 0; }
+	return b;
+}
+
+# A value that the program does not use goes away. A call stays.
+fun unused(x: int32) int32 {
+	var a = x * 2;
+	var b = side();
+	return x + 0;
+}
+
+fun side() int32 { return 1; }
+
+# The loop never runs, so its blocks go away.
+fun no_loop(x: int32) int32 {
+	var n = 0;
+	for n > 0 { x += n; }
+	return x;
+}
+
+# A read of a "volatile" variable stays, and so does a store.
+fun effects() {
+	var[volatile] v: int32 = 1;
+	v;
+	var x = 2;
+	var *p = &x;
+	*p;
+}
+
+fun main() { }

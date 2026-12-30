@@ -1,0 +1,51 @@
+var calls: int32;
+
+fun yes() bool {
+	calls += 1;
+	return true;
+}
+
+fun no() bool {
+	calls += 10;
+	return false;
+}
+
+fun main() {
+	var t = true;
+	var f = false;
+	show_b("and", t && t);
+	show_b("and false", t && f);
+	show_b("or", f || t);
+	show_b("or false", f || f);
+	show_b("not", !t);
+	show_b("not not", !!t);
+	show_b("eq", t == t);
+	show_b("ne", t != f);
+
+	# The right operand runs only if it is necessary.
+	var r = no() && yes();
+	show("and stops", calls:{int64});
+	calls = 0;
+	r = yes() || no();
+	show("or stops", calls:{int64});
+	calls = 0;
+	r = yes() && no() || yes() && yes();
+	show("all run", calls:{int64});
+	show_b("result", r);
+
+	# "&&" is stronger than "||", and comparisons are stronger than both.
+	var x = 5;
+	show_b("precedence", x > 3 && x < 10 || x == 100);
+	show_b("precedence 2", f || t && f);
+	show_b("not and compare", !(x > 3) || x == 5);
+
+	# In a condition.
+	calls = 0;
+	if no() || yes() { calls += 100; }
+	for no() && yes() { calls += 1000; }
+	show("conditions", calls:{int64});
+
+	# A pointer check before the read.
+	var *p: int32 = null;
+	show_b("safe read", p != null && *p == 1);
+}

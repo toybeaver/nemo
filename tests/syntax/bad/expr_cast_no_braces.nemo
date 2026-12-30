@@ -1,0 +1,4 @@
+# error: 3:12: error: unexpected 'int32', expected '{'
+fun main() {
+	var x = y:int32;
+}

@@ -1,0 +1,213 @@
+list
+  struct P
+    list
+      field x : int32
+        type int32
+      field next : *P
+        ptr-type
+          type P
+  fun pair
+    list
+    tuple-type
+      type int32
+      type bool
+    block
+      return
+        tuple : (int32, bool)
+          int 1 : int32
+          bool true : bool
+  fun main
+    list
+    none
+    block
+      var
+        list
+        ident a : int32
+        none
+        int 10 : int32
+      var
+        list
+        ident b : float64
+        none
+        float 2.5 : float64
+      var
+        list
+        ident c : char
+        none
+        char 'c' : char
+      var
+        list
+        ident d : &uint8[]
+        none
+        string "text" : &uint8[]
+      var
+        list
+        ident e : bool
+        none
+        binary && : bool
+          binary > : bool
+            ident a : int32
+            int 1 : int32
+          bool true : bool
+      var
+        list
+        ident f : int32[3]
+        none
+        array : int32[3]
+          int 1 : int32
+          int 2 : int32
+          int 3 : int32
+      var
+        list
+        ident g : &int32[]
+        none
+        unary & : &int32[]
+          slice : &int32[]
+            ident f : int32[3]
+            int 1 : usize
+            none
+      var
+        list
+        ptr-decl
+          ident h : *int32
+        none
+        unary & : *int32
+          ident a : int32
+      var
+        list
+        ptr-decl
+          ptr-decl
+            ident i : **int32
+        none
+        unary & : **int32
+          ident h : *int32
+      var
+        list
+        ident j : (int32, float64, char)
+        none
+        tuple : (int32, float64, char)
+          int 1 : int32
+          float 2.5 : float64
+          char 'x' : char
+      var
+        list
+        ident k : fun()[(int32, bool)]
+        none
+        ident pair : fun()[(int32, bool)]
+      var
+        list
+        ident l : bool
+        none
+        member 1 : bool
+          call : (int32, bool)
+            ident pair : fun()[(int32, bool)]
+            list
+      var
+        list
+        ident m : usize
+        none
+        member len : usize
+          ident f : int32[3]
+      var
+        list
+        ident n : usize
+        none
+        unary sizeof : usize
+          ident a : int32
+      var
+        list
+        ident o : P
+        type P
+        struct-lit : P
+          field-init x
+            int 1 : int32
+      var
+        list
+        ptr-decl
+          ident p : *int32
+        none
+        member-addr x : *int32
+          ident o : P
+      var
+        list
+        ident q : int32
+        none
+        member x : int32
+          member next : *P
+            member next : *P
+              ident o : P
+      var
+        list
+        ident r : float32
+        none
+        cast : float32
+          ident a : int32
+          type float32
+      var
+        list
+        ident s : int32
+        none
+        unary - : int32
+          binary $ : int32
+            ident a : int32
+            int 2 : int32
+      var
+        list
+        ident t : int64
+        type int64
+        binary + : int64
+          int 1 : int64
+          binary * : int64
+            int 2 : int64
+            int 3 : int64
+      var
+        list
+        ident u : uint8[4]
+        array-type
+          type uint8
+          int 4
+        array : uint8[4]
+          int 1 : uint8
+          fill
+      var
+        list
+        ident v : &uint8[]
+        none
+        call : &uint8[]
+          ident ptr_to_slice : fun(*uint8, usize)[&uint8[]]
+          list
+            cast : *uint8
+              ident h : *int32
+              ptr-type
+                type uint8
+            int 4 : usize
+      for-range
+        ident w : isize
+        int 0 : isize
+        int 10 : isize
+        block
+          var
+            list
+            ident x : isize
+            none
+            ident w : isize
+      for-each
+        ident y : *int32
+        ident z : usize
+        unary & : &int32[]
+          slice : &int32[]
+            ident f : int32[3]
+            none
+            none
+        block
+          var
+            list
+            ptr-decl
+              ident x : *int32
+            none
+            ident y : *int32
+          var
+            list
+            ident k : usize
+            none
+            ident z : usize

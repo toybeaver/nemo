@@ -1,0 +1,27 @@
+len = 5
+first = 104
+part = [ell]
+empty len = 0
+escapes = 10 13 9 92 39 34 0 27
+unicode escapes = 195 169 226 130 172 240 159 152 128 65
+utf-8 text = 195 169 226 130 172 240 159 152 128
+line break = [one
+two]
+quotes = [she said "hi"]
+same text, other place = false
+sizeof char = 4
+ascii = 97
+two bytes = 43459
+three bytes = 11305698
+four bytes = 2157486064
+escape is the character = true
+newline = 10
+tab = 9
+return = 13
+zero = 0
+escape = 27
+backslash = 92
+quote = 39
+double quote = 34
+compare = true
+char as text = [€]

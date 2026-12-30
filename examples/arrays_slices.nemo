@@ -1,0 +1,50 @@
+fun sum(values: &int32[]) int32 {
+	var total = 0;
+	for el = &values[..] { total += *el; }
+	return total;
+}
+
+fun main() {
+	# The length is part of an array type.
+	var zeros: uint8[10];
+	var inferred = [0, 1, 2];
+
+	# "..." fills the other elements with the 0-value.
+	var head: uint8[10] = [0, 1, 2, ...];
+	var tail: uint8[10] = [..., 0, 1, 2];
+
+	# "...name" copies the elements of an array.
+	var joined: uint8[20] = [...head, ...];
+	var grid: int32[3][2];
+
+	var first = inferred[0];
+	inferred[1] = 5;
+	grid[1][2] = 7;
+	var count = inferred.len;
+
+	# A slice is a pointer and a length: &array[from..to], "to" excluded.
+	var all = &inferred[..];
+	var middle = &inferred[1..3];
+	var from_one = &inferred[1..];
+	var up_to_two = &inferred[..2];
+	var typed: &int32[] = &inferred[..];
+	var none_yet: &uint8[];         # the 0-value of a slice is null
+	var total = sum(all) + sum(&inferred[1..]) + all.len:{int32};
+
+	# Slice types with other types.
+	var of_slices: &uint8[][4];     # array of 4 slices
+	var of_pointers: &*uint8[];     # slice of pointers
+	var nested: &&uint8[][];        # slice of slices
+	var *to_slice: &uint8[];        # pointer to a slice
+
+	# "ptr_to_slice" makes a slice of bytes from a pointer and a length.
+	var number: int32 = 10;
+	var *number_ref = &number;
+	var bytes = ptr_to_slice(number_ref:{*uint8}, sizeof number);
+	var numbers = bytes:{&int32[]};
+}
+
+fun empty_literal() {
+	# "[]" gives each element the 0-value, the same as "[...]".
+	var cleared: int32[8] = [];
+}

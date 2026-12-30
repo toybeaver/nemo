@@ -1,0 +1,5 @@
+# error: 4:10: error: 'S' is a type and not a value
+struct S { a: int32; b: bool; }
+fun main() {
+	var x = S;
+}

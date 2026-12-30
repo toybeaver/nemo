@@ -1,0 +1,4 @@
+# error: 3:34: error: the initial value of a global variable cannot call a function
+var byte: uint8 = 1;
+var view: &uint8[] = ptr_to_slice(&byte, 1);
+fun main() { }

@@ -1,0 +1,4 @@
+# error: 3:9: error: the function returns no value
+fun main() {
+	return 1;
+}

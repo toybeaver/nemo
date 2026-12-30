@@ -1,0 +1,14 @@
+var a: *uint8[10];
+var *b: uint8[10];
+var **c: *uint8;
+var d: &uint8[][4];
+var e: &*uint8[];
+var f: &&uint8[][];
+var g: *&uint8[];
+var h: int32[3][2];
+var i: (int32, *char, Point);
+var j: fun()[];
+var k: fun(int32, &str[])[*Point];
+var l: fun()[][10];
+var m: fun(fun()[])[fun()[int32]];
+var n: *fun()[];

@@ -1,0 +1,6 @@
+# error: 5:4: error: cannot assign to this expression
+fun main() {
+	var a: int32[3];
+	var *p = &a;
+	p.len = 2;
+}

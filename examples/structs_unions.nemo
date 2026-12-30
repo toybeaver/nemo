@@ -1,0 +1,53 @@
+struct Inner {
+	a: int32;
+}
+
+# Fields stay in this order. The layout is the same as in C.
+struct Outer {
+	x: uint8;
+	inner: Inner;
+	z: char;
+	name: str;
+	next: *Outer;
+}
+
+struct Empty { }
+
+# All fields of a union use the same memory.
+union Number {
+	whole: int16;
+	low: int8;
+}
+
+fun make() Outer {
+	return { x: 1, z: 'm' };
+}
+
+fun use(o: Outer, n: int32) { }
+
+fun main() {
+	# A literal needs a known type. Fields without a value get the 0-value.
+	var a: Outer = {
+		x: 10,
+		z: 'a',
+	};
+	var b: Outer = {};
+	var c: Outer = { x: 1, inner: { a: 2 }, name: "c" };
+
+	# A literal is also valid in an assignment, a call and a "return".
+	b = { x: 3 };
+	use({ x: 4, inner: { a: 5 } }, 6);
+	var d = make();
+
+	# Assignment copies the full struct.
+	var copy = a;
+	copy.inner.a = a.inner.a + 1;
+
+	# Literals in an array literal and in a tuple.
+	var list: Inner[3] = [{ a: 1 }, { a: 2 }, ...];
+	var pair: (Inner, int32) = ({ a: 1 }, 2);
+
+	# A union literal sets one field.
+	var n: Number = { whole: 0xFFF };
+	n.low = 0x0A;
+}

@@ -1,0 +1,4 @@
+# error: 3:14: error: operator '%' does not work on a float
+fun main() {
+	var f = 1.5 % 2.0;
+}

@@ -1,0 +1,5 @@
+# error: 2:5: error: function 'agg_sum' does not return a value on all paths
+fun agg_sum() int32 {
+	loop { return 10; }
+}
+fun main() { }

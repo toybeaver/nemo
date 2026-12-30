@@ -1,0 +1,4 @@
+# error: 3:16: error: expected char, found &uint8[]
+fun main() {
+	var c: char = "a";
+}

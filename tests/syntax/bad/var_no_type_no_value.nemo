@@ -1,0 +1,4 @@
+# error: 3:7: error: unexpected ';', expected ':' or '='
+fun main() {
+	var x;
+}

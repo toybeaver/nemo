@@ -1,0 +1,4 @@
+# error: 3:26: error: expected (int32, int32), found (int32, int32, int32)
+fun main() {
+	var t: (int32, int32) = (1, 2, 3);
+}

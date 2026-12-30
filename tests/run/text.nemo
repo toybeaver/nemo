@@ -1,0 +1,47 @@
+fun show_bytes(label: str, values: &uint8[]) {
+	write(label);
+	write(" =");
+	for el = &values[..] {
+		write(" ");
+		print_u((*el):{uint64});
+	}
+	write("\n");
+}
+
+fun main() {
+	# A string is a slice of bytes in UTF-8.
+	var msg = "hello";
+	show_u("len", msg.len);
+	show_u("first", msg[0]:{uint64});
+	show_s("part", &msg[1..4]);
+	show_u("empty len", "".len);
+	show_bytes("escapes", "\n\r\t\\\'\"\0\e");
+	show_bytes("unicode escapes", "\u00e9\u20ac\U0001F600\u0041");
+	show_bytes("utf-8 text", "é€😀");
+	show_s("line break", "one
+two");
+	show_s("quotes", "she said \"hi\"");
+	show_b("same text, other place", "abc" == "abc");
+
+	# A char holds the UTF-8 bytes of one character.
+	show_u("sizeof char", sizeof char);
+	show_u("ascii", 'a':{uint32}:{uint64});
+	show_u("two bytes", 'é':{uint32}:{uint64});
+	show_u("three bytes", '€':{uint32}:{uint64});
+	show_u("four bytes", '😀':{uint32}:{uint64});
+	show_b("escape is the character", '\u00e9' == 'é' && '\U0001F600' == '😀');
+	show_u("newline", '\n':{uint32}:{uint64});
+	show_u("tab", '\t':{uint32}:{uint64});
+	show_u("return", '\r':{uint32}:{uint64});
+	show_u("zero", '\0':{uint32}:{uint64});
+	show_u("escape", '\e':{uint32}:{uint64});
+	show_u("backslash", '\\':{uint32}:{uint64});
+	show_u("quote", '\'':{uint32}:{uint64});
+	show_u("double quote", '\"':{uint32}:{uint64});
+	var c = 'x';
+	show_b("compare", c == 'x' && c != 'y');
+
+	# The bytes of a char are the bytes of the text.
+	var euro = '€';
+	show_s("char as text", ptr_to_slice((&euro):{*uint8}, 3));
+}

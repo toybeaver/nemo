@@ -1,0 +1,4 @@
+# error: 3:10: error: 'reg' needs 'volatile'
+fun main() {
+	var[reg[rax]] x: int64 = 1;
+}

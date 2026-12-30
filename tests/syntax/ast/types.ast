@@ -1,0 +1,119 @@
+list
+  var
+    list
+    ident a
+    array-type
+      ptr-type
+        type uint8
+      int 10
+    none
+  var
+    list
+    ptr-decl
+      ident b
+    array-type
+      type uint8
+      int 10
+    none
+  var
+    list
+    ptr-decl
+      ptr-decl
+        ident c
+    ptr-type
+      type uint8
+    none
+  var
+    list
+    ident d
+    array-type
+      slice-type
+        type uint8
+      int 4
+    none
+  var
+    list
+    ident e
+    slice-type
+      ptr-type
+        type uint8
+    none
+  var
+    list
+    ident f
+    slice-type
+      slice-type
+        type uint8
+    none
+  var
+    list
+    ident g
+    ptr-type
+      slice-type
+        type uint8
+    none
+  var
+    list
+    ident h
+    array-type
+      array-type
+        type int32
+        int 3
+      int 2
+    none
+  var
+    list
+    ident i
+    tuple-type
+      type int32
+      ptr-type
+        type char
+      type Point
+    none
+  var
+    list
+    ident j
+    fun-type
+      list
+      none
+    none
+  var
+    list
+    ident k
+    fun-type
+      list
+        type int32
+        slice-type
+          type str
+      ptr-type
+        type Point
+    none
+  var
+    list
+    ident l
+    array-type
+      fun-type
+        list
+        none
+      int 10
+    none
+  var
+    list
+    ident m
+    fun-type
+      list
+        fun-type
+          list
+          none
+      fun-type
+        list
+        type int32
+    none
+  var
+    list
+    ident n
+    ptr-type
+      fun-type
+        list
+        none
+    none

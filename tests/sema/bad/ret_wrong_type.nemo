@@ -1,0 +1,5 @@
+# error: 2:24: error: expected int32, found bool
+fun f() int32 { return true; }
+fun main() {
+	
+}

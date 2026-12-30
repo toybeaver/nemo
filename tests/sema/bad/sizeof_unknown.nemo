@@ -1,0 +1,4 @@
+# error: 3:17: error: 'missing' is not declared
+fun main() {
+	var x = sizeof missing;
+}

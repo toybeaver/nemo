@@ -1,0 +1,5 @@
+# error: 4:4: error: operator '<<' does not work on float64
+fun main() {
+	var f = 1.5;
+	f <<= 1;
+}

@@ -1,0 +1,4 @@
+# error: 3:10: error: operator '~' does not work on bool
+fun main() {
+	var b = ~true;
+}

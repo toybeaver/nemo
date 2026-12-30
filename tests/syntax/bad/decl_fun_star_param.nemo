@@ -1,0 +1,2 @@
+# error: 2:7: error: unexpected '*', expected 'identifier' or ')'
+fun f(*p: uint8) { }

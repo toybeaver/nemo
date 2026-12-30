@@ -1,0 +1,4 @@
+# error: 3:14: error: unexpected '{'
+fun main() {
+	for i = 0.. { }
+}

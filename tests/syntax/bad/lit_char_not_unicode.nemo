@@ -1,0 +1,2 @@
+# error: 2:22: error: the character literal is not valid
+fun main() { var x = '\U00110000'; }

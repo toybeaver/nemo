@@ -1,0 +1,6 @@
+# error: 5:4: error: int32 has no member 'add'
+fun add(a: int32, b: int32) { }
+fun main() {
+	var x = 1;
+	x.add(2);
+}

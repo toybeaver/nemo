@@ -1,0 +1,106 @@
+fun main() {
+	var a: int32 = 17;
+	var b: int32 = 5;
+	show("add", (a + b):{int64});
+	show("sub", (b - a):{int64});
+	show("mul", (a * b):{int64});
+	show("div", (a / b):{int64});
+	show("rem", (a % b):{int64});
+	show("neg div", (-a / b):{int64});
+	show("neg rem", (-a % b):{int64});
+	show("div neg", (a / -b):{int64});
+	show("rem neg", (a % -b):{int64});
+	show("neg", (-a):{int64});
+	show("pow", (a $ 3):{int64});
+	show("pow zero", (a $ 0):{int64});
+	show("pow neg", (a $ -1):{int64});
+	var one: int32 = 1;
+	var minus_one: int32 = -1;
+	show("one pow neg", (one $ -5):{int64});
+	show("minus one pow neg", (minus_one $ -5):{int64});
+	show("right assoc", (2 $ 3 $ 2):{int64});
+	show("minus pow", (-2 $ 2):{int64});
+	show("precedence", (2 + 3 * 4 - 10 / 2 % 3):{int64});
+
+	# Bit operators and shifts.
+	show("and", (a & b):{int64});
+	show("or", (a | b):{int64});
+	show("xor", (a ^ b):{int64});
+	show("not", (~a):{int64});
+	show("shl", (a << 3):{int64});
+	show("shr", (a >> 2):{int64});
+	show("sar", (-a >> 2):{int64});
+	var ua: uint32 = 0xF0000000;
+	show_u("unsigned shr", (ua >> 28):{uint64});
+	show_u("unsigned shl", (ua << 1):{uint64});
+
+	# Integers wrap at the size of the type.
+	var i8: int8 = 127;
+	i8 += 1;
+	show("int8 wrap", i8:{int64});
+	var u8: uint8 = 250;
+	u8 += 10;
+	show_u("uint8 wrap", u8:{uint64});
+	var u8z: uint8 = 0;
+	u8z -= 1;
+	show_u("uint8 below zero", u8z:{uint64});
+	var i16: int16 = 32767;
+	i16 += 1;
+	show("int16 wrap", i16:{int64});
+	var u16: uint16 = 65535;
+	u16 *= 2;
+	show_u("uint16 wrap", u16:{uint64});
+	var i32: int32 = 2147483647;
+	i32 += 1;
+	show("int32 wrap", i32:{int64});
+	var u32: uint32 = 4294967295;
+	u32 += 2;
+	show_u("uint32 wrap", u32:{uint64});
+	var i64: int64 = 9223372036854775807;
+	i64 += 1;
+	show("int64 wrap", i64);
+	var u64: uint64 = 0;
+	u64 -= 1;
+	show_u("uint64 max", u64);
+	show_u("uint64 div", u64 / 3);
+	show_u("uint64 rem", u64 % 1000);
+
+	# Unsigned division and comparison use the full range.
+	var big: uint8 = 200;
+	var small: uint8 = 3;
+	show_u("uint8 div", (big / small):{uint64});
+	show_u("uint8 rem", (big % small):{uint64});
+	show_b("uint8 200 > 3", big > small);
+	var nbig: int8 = -56;
+	var nsmall: int8 = 3;
+	show_b("int8 -56 > 3", nbig > nsmall);
+	show("int8 div", (nbig / nsmall):{int64});
+	show_u("uint8 shr", (big >> 1):{uint64});
+	show("int8 sar", (nbig >> 1):{int64});
+	show_u("uint8 pow", (small $ 5):{uint64});
+	show_u("uint8 pow wrap", (small $ 6):{uint64});
+
+	# Comparisons.
+	show_b("lt", a < b);
+	show_b("gt", a > b);
+	show_b("le", a <= a);
+	show_b("ge", b >= a);
+	show_b("eq", a == 17);
+	show_b("ne", a != 17);
+	show_b("neg lt", -a < b);
+
+	# Compound assignment.
+	var x: int64 = 10;
+	x += 5;
+	x -= 3;
+	x *= 4;
+	x /= 5;
+	x %= 7;
+	x $= 3;
+	x <<= 4;
+	x >>= 1;
+	x |= 3;
+	x &= 0xFE;
+	x ^= 0xFF;
+	show("compound", x);
+}

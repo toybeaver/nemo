@@ -1,0 +1,85 @@
+# Helpers for the run tests. The test script puts this file before each
+# test, because nemo has no imports yet.
+
+fun write(s: str) {
+	var[volatile, reg[rax]] number: int64 = 1;
+	var[volatile, reg[rdi]] fd: int64 = 1;
+	var[volatile, reg[rsi]] *text: uint8 = &s[0];
+	var[volatile, reg[rdx]] count: usize = s.len;
+	_syscall;
+}
+
+fun print_u(n: uint64) {
+	var digits: uint8[20];
+	var i: usize = 20;
+	loop {
+		i -= 1;
+		digits[i] = (n % 10):{uint8} + 48;
+		n /= 10;
+		if n == 0 { break; }
+	}
+	write(&digits[i..]);
+}
+
+fun print(n: int64) {
+	if n < 0 {
+		write("-");
+		print_u(0 - n:{uint64});
+	} else {
+		print_u(n:{uint64});
+	}
+}
+
+# A float with 6 digits after the dot.
+fun print_f(x: float64) {
+	if x < 0.0 {
+		write("-");
+		x = -x;
+	}
+	var whole = x:{uint64};
+	var part = ((x - whole:{float64}) * 1000000.0 + 0.5):{uint64};
+	if part >= 1000000 {
+		whole += 1;
+		part -= 1000000;
+	}
+	print_u(whole);
+	write(".");
+	var scale: uint64 = 100000;
+	for scale > 0 {
+		print_u(part / scale % 10);
+		scale /= 10;
+	}
+}
+
+fun show(label: str, n: int64) {
+	write(label);
+	write(" = ");
+	print(n);
+	write("\n");
+}
+
+fun show_u(label: str, n: uint64) {
+	write(label);
+	write(" = ");
+	print_u(n);
+	write("\n");
+}
+
+fun show_f(label: str, x: float64) {
+	write(label);
+	write(" = ");
+	print_f(x);
+	write("\n");
+}
+
+fun show_b(label: str, b: bool) {
+	write(label);
+	if b { write(" = true\n"); } else { write(" = false\n"); }
+}
+
+fun show_s(label: str, s: str) {
+	write(label);
+	write(" = [");
+	write(s);
+	write("]\n");
+}

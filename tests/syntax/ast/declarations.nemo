@@ -1,0 +1,10 @@
+var[const, volatile, reg[rax]] g: int64 = 1;
+struct S { a: int32; b: *S; }
+union U { i: int32; f: float32; }
+type T = S;
+fun f(a: int32, b: &uint8[]) (int32, bool) {
+	var x = 1;
+	var y: S;
+	var z: S = { a: 1, b: null, };
+	return (1, true);
+}

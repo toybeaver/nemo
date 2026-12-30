@@ -1,0 +1,4 @@
+# error: 3:11: error: expected bool, found an integer
+fun main() {
+	var x = !1;
+}

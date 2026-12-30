@@ -1,0 +1,45 @@
+fun classify(n: int32) int32 {
+	# "if" has no parentheses. "else if" and "else" are optional.
+	if n < 0 {
+		return -1;
+	} else if n == 0 {
+		return 0;
+	} else {
+		return 1;
+	}
+}
+
+fun nothing() {
+	return;
+}
+
+fun main() {
+	var x = 100;
+	var values = [1, 2, 3, 4];
+	var total = 0;
+
+	# "for" with a condition repeats while the condition is true.
+	for x > 10 { x -= 2; }
+
+	# "for" with a range: i goes from 0 to 9 and has the type isize.
+	for i = 0..10 { total += i:{int32}; }
+	# The limits of a range are isize values. Both are necessary.
+	var start: isize = 5;
+	for i = start..start * 2 { }
+
+	# "for" over a slice: el is a pointer to each element.
+	for el = &values[..] { total += *el; }
+	for el = &values[..] { *el += 1; }
+
+	# With two names, the second one is the index, a usize.
+	for el, i = &values[1..3] { total += *el * i:{int32}; }
+
+	# "loop" repeats until a "break".
+	loop {
+		x += 1;
+		if x % 2 == 0 { continue; }
+		if x > 200 { break; }
+	}
+
+	if classify(total) > 0 { nothing(); }
+}

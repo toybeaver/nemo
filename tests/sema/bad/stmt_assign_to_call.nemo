@@ -1,0 +1,5 @@
+# error: 4:3: error: cannot assign to this expression
+fun f() int32 { return 1; }
+fun main() {
+	f() = 2;
+}

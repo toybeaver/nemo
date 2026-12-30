@@ -1,0 +1,134 @@
+struct Pair {
+	a: int32;
+	b: int32;
+}
+
+fun sum(values: &int32[]) int32 {
+	var total = 0;
+	for el = &values[..] { total += *el; }
+	return total;
+}
+
+fun show_bytes(label: str, values: &uint8[]) {
+	write(label);
+	write(" =");
+	for el = &values[..] {
+		write(" ");
+		print_u((*el):{uint64});
+	}
+	write("\n");
+}
+
+fun fill(values: &int32[], with: int32) {
+	for el = &values[..] { *el = with; }
+}
+
+fun main() {
+	# Literals. "..." fills the other elements with the 0-value.
+	var zeros: uint8[5];
+	show_bytes("zeros", &zeros[..]);
+	var head: uint8[6] = [1, 2, 3, ...];
+	show_bytes("head", &head[..]);
+	var tail: uint8[6] = [..., 1, 2, 3];
+	show_bytes("tail", &tail[..]);
+	var both: uint8[6] = [1, ..., 9];
+	show_bytes("both", &both[..]);
+	var empty: uint8[3] = [];
+	show_bytes("empty", &empty[..]);
+	var joined: uint8[14] = [...head, 7, ...tail, ...];
+	show_bytes("joined", &joined[..]);
+	var exact: uint8[6] = [...head];
+	show_bytes("exact", &exact[..]);
+	var last: uint8[8] = [..., ...head];
+	show_bytes("last", &last[..]);
+
+	# Index, length, and assignment.
+	var values = [10, 20, 30, 40, 50];
+	values[1] = 21;
+	values[4] += 5;
+	show("index", (values[1] + values[4]):{int64});
+	show_u("len", values.len);
+	var index: uint8 = 3;
+	show("index of other type", values[index]:{int64});
+	var signed: int16 = 2;
+	show("signed index", values[signed]:{int64});
+
+	# An array is a value: assignment makes a copy.
+	var other = values;
+	other[0] = 99;
+	show("copy", (values[0] * 100 + other[0]):{int64});
+	other = [5, 4, 3, 2, 1];
+	show("assign literal", other[3]:{int64});
+	# The right side can read the array that the left side changes.
+	other = [other[4], other[3], other[2], other[1], other[0]];
+	show("reverse", (other[0] * 10 + other[4]):{int64});
+
+	# Two dimensions: T[3][2] is 2 arrays of 3 elements.
+	var grid: int32[3][2];
+	show_u("outer len", grid.len);
+	show_u("inner len", grid[0].len);
+	show_u("size", sizeof grid);
+	for i = 0..2 {
+		for j = 0..3 { grid[i][j] = (i * 10 + j):{int32}; }
+	}
+	show("grid", (grid[1][2] * 100 + grid[0][1]):{int64});
+	var row = grid[1];
+	show("row", sum(&row[..]):{int64});
+	var filled: int32[2][2] = [[1, 2], [3, 4]];
+	show("literal in literal", (filled[0][1] * 10 + filled[1][0]):{int64});
+
+	# Slices: a pointer and a length. The end is not part of the slice.
+	show("all", sum(&values[..]):{int64});
+	show("middle", sum(&values[1..3]):{int64});
+	show("from", sum(&values[3..]):{int64});
+	show("to", sum(&values[..2]):{int64});
+	var all = &values[..];
+	show_u("slice len", all.len);
+	var part = &all[1..4];
+	show_u("slice of slice len", part.len);
+	show("slice of slice", (part[0] + part[2]):{int64});
+	var rest = &part[1..];
+	show("slice from", rest[0]:{int64});
+	show_u("slice to", (&part[..1]).len);
+
+	# A slice refers to the array. It is not a copy.
+	part[0] = 1000;
+	show("write through slice", values[1]:{int64});
+	fill(&values[1..3], 7);
+	show("fill", sum(&values[..]):{int64});
+	var *first = &part[0];
+	*first = 8;
+	show("address of element", values[1]:{int64});
+
+	# Slices are equal if the pointer and the length are equal.
+	var none: &int32[];
+	show_b("0-value is null", none == null);
+	show_u("null len", none.len);
+	show_b("slice is not null", all != null);
+	show_b("same slice", all == &values[..]);
+	show_b("other length", all == &values[..4]);
+	none = all;
+	show_u("assigned slice", none.len);
+
+	# A slice of structs, and an array in a struct literal.
+	var pairs: Pair[3] = [{ a: 1, b: 2 }, { a: 3, b: 4 }, ...];
+	var total = 0;
+	for p = &pairs[..] { total += p.a * 10 + p.b; }
+	show("structs", total:{int64});
+	pairs[2].b = 9;
+	show("field of element", pairs[2].b:{int64});
+
+	# "ptr_to_slice" and a cast to a slice of a different type.
+	var number: uint32 = 0x04030201;
+	var bytes = ptr_to_slice((&number):{*uint8}, sizeof number);
+	show_bytes("bytes", bytes);
+	var words: uint16[4] = [0x0101, 0x0202, 0x0303, 0x0404];
+	var as_bytes = (&words[..]):{&uint8[]};
+	show_u("cast len", as_bytes.len);
+	show_u("cast element", as_bytes[7]:{uint64});
+	var as_quads = as_bytes:{&uint32[]};
+	show_u("cast to larger len", as_quads.len);
+	show_u("cast to larger element", as_quads[1]:{uint64});
+	var maker = ptr_to_slice;
+	show_u("function value", maker((&number):{*uint8}, 2).len);
+}

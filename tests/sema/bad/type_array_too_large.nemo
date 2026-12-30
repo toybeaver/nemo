@@ -1,0 +1,2 @@
+# error: 2:27: error: the array is too large
+fun main() { var x: uint8[18446744073709551615]; }

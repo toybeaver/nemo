@@ -1,0 +1,10 @@
+fun main(args: &str[]) {
+	show_u("count", args.len);
+	for arg, i = &args[1..] {
+		print(i:{int64});
+		write(": ");
+		write(*arg);
+		write("\n");
+	}
+	show_u("length of the second", args[2].len);
+}

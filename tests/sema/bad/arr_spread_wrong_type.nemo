@@ -1,0 +1,5 @@
+# error: 4:21: error: '...' needs an array with the same element type, found uint8[2]
+fun main() {
+	var x: uint8[2];
+	var a: int32[4] = [...x, ...];
+}

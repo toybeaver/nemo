@@ -1,0 +1,2 @@
+# error: 2:8: error: unexpected '{', expected 'identifier'
+struct { a: int32; }

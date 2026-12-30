@@ -1,0 +1,2 @@
+# error: 2:5: error: unexpected 'int32', expected 'identifier' or '[' or '*'
+var int32: int32 = 1;

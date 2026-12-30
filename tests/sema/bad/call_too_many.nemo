@@ -1,0 +1,5 @@
+# error: 4:3: error: the function needs 1 argument, but the call has 2
+fun f(a: int32) { }
+fun main() {
+	f(1, 2);
+}

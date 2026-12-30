@@ -1,0 +1,41 @@
+fun main() {
+	# Integers: decimal, hexadecimal and binary.
+	var a = 42;
+	var b: int32 = 0xABC;
+	var c: uint8 = 0b00111100;
+
+	# Without a type from the code around it, an integer has the first of
+	# the types int32, int64 and int128 that can hold it.
+	var large = 3000000000;
+	var huge = 20000000000000000000;
+
+	# A float has digits on both sides of the dot.
+	var d = 3.25;
+	var e: float32 = 0.5;
+
+	# A character is one Unicode scalar value in single quotes.
+	var f = 'a';
+	var g = 'é';
+	var h = '😀';
+
+	# Escapes in characters and strings.
+	var newline = '\n';
+	var carriage_return = '\r';
+	var tab = '\t';
+	var backslash = '\\';
+	var single_quote = '\'';
+	var double_quote = '\"';
+	var nul = '\0';
+	var escape = '\e';
+	var short_unicode = '\u00e9';
+	var long_unicode = '\U0001F600';
+
+	# A string literal has the type "str", which is "&uint8[]".
+	var msg: str = "test\n";
+	var quoted = "she said \"hi\" and left\t\u00e9";
+	var empty = "";
+
+	var yes = true;
+	var no = false;
+	var *nothing: uint8 = null;
+}

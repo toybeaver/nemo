@@ -1,0 +1,6 @@
+# error: 5:12: error: S has no member 'c'
+struct S { a: int32; b: bool; }
+fun main() {
+	var s: S;
+	var x = s.c;
+}

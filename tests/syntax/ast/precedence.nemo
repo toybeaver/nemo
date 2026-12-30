@@ -1,0 +1,18 @@
+# Each line checks one precedence or associativity rule.
+fun main() {
+	a = 1 + 2 * 3;
+	a = 1 - 2 - 3;
+	a = 2 $ 3 $ 4;
+	a = -2 $ 2;
+	a = 2 $ -1;
+	a = -2 * 3;
+	a = *p $ 2;
+	a = 2 - -3;
+	a = 1 + 2 << 3 & 4 ^ 5 | 6;
+	a = x | y == z && !b || c;
+	a = -x:{int32};
+	a = &s.f[1];
+	a = sizeof x + 1;
+	a = (1 + 2) * 3;
+	a = y**p;
+}

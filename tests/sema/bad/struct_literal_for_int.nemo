@@ -1,0 +1,4 @@
+# error: 3:17: error: a struct literal needs a known struct or union type
+fun main() {
+	var x: int32 = { a: 1 };
+}

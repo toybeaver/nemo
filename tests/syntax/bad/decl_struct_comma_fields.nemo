@@ -1,0 +1,2 @@
+# error: 2:20: error: unexpected ',', expected '[' or ';'
+struct S { a: int32, b: int32 }

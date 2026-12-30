@@ -1,0 +1,4 @@
+# error: 3:12: error: operator '&&' does not work on an integer
+fun main() {
+	var x = 1 && 2;
+}

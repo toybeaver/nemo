@@ -1,0 +1,7 @@
+# error: 6:12: error: operator '==' does not work on S
+struct S { a: int32; b: bool; }
+fun main() {
+	var a: S;
+	var b: S;
+	var c = a == b;
+}

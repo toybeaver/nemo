@@ -1,0 +1,3 @@
+# error: 2:5: error: function 'f' does not return a value on all paths
+fun f() int32 { for 1 == 1 { return 1; } }
+fun main() { }

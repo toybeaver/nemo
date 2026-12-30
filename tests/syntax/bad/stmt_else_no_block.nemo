@@ -1,0 +1,4 @@
+# error: 3:16: error: unexpected 'y', expected 'if' or '{'
+fun main() {
+	if x { } else y = 1;
+}

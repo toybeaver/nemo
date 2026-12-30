@@ -1,0 +1,134 @@
+struct Inner {
+	a: int32;
+	b: int8;
+}
+
+struct Outer {
+	x: uint8;
+	inner: Inner;
+	z: char;
+	name: str;
+	next: *Outer;
+	values: int16[3];
+}
+
+struct Mixed {
+	a: uint8;
+	b: uint64;
+	c: uint16;
+	d: uint32;
+	e: uint8;
+}
+
+struct Empty { }
+
+union Number {
+	whole: uint32;
+	low: uint8;
+	parts: uint8[4];
+}
+
+union Shape {
+	circle: float64;
+	box: (int32, int32);
+}
+
+fun make(x: uint8) Outer { return { x: x, z: 'm', inner: { a: -5 } }; }
+
+fun area(s: Shape, is_box: bool) int64 {
+	if is_box { return (s.box.0 * s.box.1):{int64}; }
+	return (s.circle * s.circle * 3.0):{int64};
+}
+
+fun main() {
+	# The layout is the layout of C.
+	show_u("sizeof Inner", sizeof Inner);
+	show_u("alignof Inner", alignof Inner);
+	show_u("sizeof Outer", sizeof Outer);
+	show_u("alignof Outer", alignof Outer);
+	show_u("sizeof Mixed", sizeof Mixed);
+	show_u("sizeof Empty", sizeof Empty);
+	show_u("sizeof Number", sizeof Number);
+	show_u("sizeof Shape", sizeof Shape);
+	show_u("sizeof tuple", sizeof (1:{uint8}, 2:{int64}, 3:{uint8}));
+	show_u("sizeof slice", sizeof str);
+	show_u("sizeof int128", sizeof int128 + alignof int128);
+	var m: Mixed;
+	var base = (&m):{usize};
+	show_u("offset b", m.&b:{usize} - base);
+	show_u("offset c", m.&c:{usize} - base);
+	show_u("offset d", m.&d:{usize} - base);
+	show_u("offset e", m.&e:{usize} - base);
+
+	# 0-values: numbers 0, char ' ', pointer and slice null.
+	var o: Outer;
+	show("zero x", o.x:{int64});
+	show("zero inner", (o.inner.a + o.inner.b:{int32}):{int64});
+	show_b("zero char is space", o.z == ' ');
+	show_b("zero slice is null", o.name == null);
+	show_b("zero pointer is null", o.next == null);
+	show("zero array", o.values[2]:{int64});
+
+	# A literal gives the 0-value to the fields without a value.
+	var a: Outer = { x: 10, inner: { a: 2, b: 3 }, name: "abc", values: [1, 2, 3] };
+	show("literal", (a.x:{int32} + a.inner.a + a.inner.b:{int32}):{int64});
+	show_b("field without value", a.z == ' ');
+	show_s("string field", a.name);
+	show("array field", a.values[1]:{int64});
+	var e: Outer = {};
+	show_b("empty literal", e.z == ' ' && e.x == 0);
+
+	# Assignment and a function result are copies.
+	var b = a;
+	b.inner.a = 100;
+	b.values[0] = 50;
+	show("copy", (a.inner.a + a.values[0]:{int32}):{int64});
+	b = { x: 3 };
+	show("assign literal", (b.x:{int32} + b.inner.a):{int64});
+	var made = make(9);
+	show("result", (made.x:{int32} + made.inner.a):{int64});
+	show_b("result char", made.z == 'm');
+	a.next = &made;
+	a.next.inner.b = 4;
+	show("through pointer", made.inner.b:{int64});
+	a.inner = { a: 7, b: 8 };
+	show("assign inner", (a.inner.a * 10 + a.inner.b:{int32}):{int64});
+
+	# All fields of a union use the same memory.
+	var n: Number = { whole: 0x01020304 };
+	show_u("union low", n.low:{uint64});
+	n.low = 0xFF;
+	show_u("union whole", n.whole:{uint64});
+	show_u("union array", n.parts[3]:{uint64});
+	n.parts[1] = 0;
+	show_u("union after array", n.whole:{uint64});
+	var zero: Number = {};
+	show_u("union 0-value", zero.whole:{uint64});
+	show("union box", area({ box: (6, 7) }, true));
+	show("union circle", area({ circle: 2.0 }, false));
+
+	# Tuples.
+	var t: (uint8, int64, char, bool) = (200, -5, 'q', true);
+	show("tuple", (t.0:{int64} + t.1));
+	show_b("tuple char and bool", t.2 == 'q' && t.3);
+	t.1 = 9;
+	t.0 += 1;
+	show("tuple write", (t.0:{int64} + t.1));
+	var nested = ((1, 2), (3, (4, 5)));
+	show("nested", (nested.0.1 * 100 + nested.1.0 * 10 + nested.1.1.1):{int64});
+	var copy = nested;
+	copy.1.1.0 = 40;
+	show("tuple copy", (nested.1.1.0 + copy.1.1.0):{int64});
+	var with_struct: (Inner, int32) = ({ a: 1, b: 2 }, 3);
+	show("struct in tuple", (with_struct.0.a + with_struct.0.b:{int32} + with_struct.1):{int64});
+	var zero_tuple: (int32, char, float64);
+	show_b("tuple 0-value", zero_tuple.0 == 0 && zero_tuple.1 == ' ' && zero_tuple.2 == 0.0);
+
+	# The 0-value of each char in an array is ' '.
+	var chars: char[4];
+	show_b("char array", chars[0] == ' ' && chars[3] == ' ');
+	var some: char[4] = ['a', ...];
+	show_b("char array fill", some[0] == 'a' && some[1] == ' ' && some[3] == ' ');
+	var records: (uint8, char)[3][2];
+	show_b("chars in arrays", records[1][2].1 == ' ' && records[0][0].0 == 0);
+}

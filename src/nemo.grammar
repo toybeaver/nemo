@@ -1,7 +1,9 @@
 /*
- * nemo grammar, version 1. DRAFT 4 FOR REVIEW.
+ * nemo grammar, version 1.
  *
- * This file has no actions yet.
+ * The actions build the syntax tree. Each token is a Node. An action
+ * usually changes the kind of one token Node with mk() and adds the
+ * children to it. See nemo.h for the kinds.
  *
  * Lexical rules
  * -------------
@@ -32,6 +34,8 @@
  */
 
 %prefix nemo
+%value { Node * }
+%header { #include "nemo.h" }
 
 %token IDENT "identifier" INT "integer" FLOAT "float" CHAR "character"
 %token STRING "string"
@@ -47,7 +51,7 @@
 %token UINT128 "uint128" USIZE "usize"
 %token INT8 "int8" INT16 "int16" INT32 "int32" INT64 "int64"
 %token INT128 "int128" ISIZE "isize"
-%token FLOAT32 "float32" FLOAT64 "float64" FLOAT128 "float128"
+%token FLOAT32 "float32" FLOAT64 "float64"
 %token BOOL "bool" CHAR_ "char" STR "str"
 
 %token LPAREN "(" RPAREN ")" LBRACE "{" RBRACE "}" LBRACKET "[" RBRACKET "]"
@@ -74,7 +78,7 @@
 %left SHL "<<" SHR ">>"
 %left PLUS "+" MINUS "-"
 %left STAR "*" SLASH "/" PERCENT "%"
-%right UNARY
+%right UNARY "unary operator"
 %right POW "$"
 
 %start program
@@ -84,8 +88,8 @@
 /* ---- Declarations ---------------------------------------------------- */
 
 program
-    : /* empty */
-    | program top_decl
+    : /* empty */                       { $$ = node(N_LIST, 0, 0); }
+    | program top_decl                  { $$ = add($1, $2); }
     ;
 
 /*
@@ -103,38 +107,41 @@ top_decl
 /* A parameter and a field have no "*name" form: write "name: *T". */
 fun_decl
     : FUN IDENT LPAREN params_opt RPAREN block
+        { $$ = mk($2, N_FUN, $4, node(N_NONE, 0, 0), $6, END); }
     | FUN IDENT LPAREN params_opt RPAREN type block
+        { $$ = mk($2, N_FUN, $4, $6, $7, END); }
     ;
 
 params_opt
-    : /* empty */
+    : /* empty */                       { $$ = node(N_LIST, 0, 0); }
     | params
     ;
 
 params
-    : param
-    | params COMMA param
+    : param                             { $$ = add(node(N_LIST, 0, 0), $1); }
+    | params COMMA param                { $$ = add($1, $3); }
     ;
 
 param
-    : IDENT COLON type
+    : IDENT COLON type                  { $$ = mk($1, N_PARAM, $3, END); }
     ;
 
 struct_decl
-    : STRUCT IDENT LBRACE fields RBRACE
+    : STRUCT IDENT LBRACE fields RBRACE { $$ = mk($2, N_STRUCT, $4, END); }
     ;
 
 union_decl
-    : UNION IDENT LBRACE fields RBRACE
+    : UNION IDENT LBRACE fields RBRACE  { $$ = mk($2, N_UNION, $4, END); }
     ;
 
 fields
-    : /* empty */
+    : /* empty */                       { $$ = node(N_LIST, 0, 0); }
     | fields IDENT COLON type SEMI
+        { $$ = add($1, mk($2, N_FIELD, $4, END)); }
     ;
 
 type_decl
-    : TYPE IDENT ASSIGN type SEMI
+    : TYPE IDENT ASSIGN type SEMI       { $$ = mk($2, N_TYPEDEF, $4, END); }
     ;
 
 /* ---- Types ----------------------------------------------------------- */
@@ -158,68 +165,69 @@ type_decl
 type
     : prefix_type
     | type LBRACKET INT RBRACKET
+        { $$ = mk($2, N_TYPE_ARRAY, $1, $3, END); }
     ;
 
 prefix_type
     : base_type
-    | STAR prefix_type
-    | AMP prefix_type LBRACKET RBRACKET
+    | STAR prefix_type                  { $$ = mk($1, N_TYPE_PTR, $2, END); }
+    | AMP prefix_type LBRACKET RBRACKET { $$ = mk($1, N_TYPE_SLICE, $2, END); }
     | ANDAND prefix_type LBRACKET RBRACKET LBRACKET RBRACKET  /* "&&T[][]" */
+        { $$ = mk($1, N_TYPE_SLICE, mk($3, N_TYPE_SLICE, $2, END), END); }
     ;
 
 base_type
-    : prim_type
-    | IDENT
+    : prim_type                         { $$ = mk($1, N_TYPE_NAME, END); }
+    | IDENT                             { $$ = mk($1, N_TYPE_NAME, END); }
     | LPAREN type COMMA types RPAREN
+        { $$ = mk(push_front($4, $2), N_TYPE_TUPLE, END); }
     | FUN LPAREN types_opt RPAREN LBRACKET RBRACKET
+        { $$ = mk($1, N_TYPE_FUN, $3, node(N_NONE, 0, 0), END); }
     | FUN LPAREN types_opt RPAREN LBRACKET type RBRACKET
+        { $$ = mk($1, N_TYPE_FUN, $3, $6, END); }
     ;
 
 /* "str" is the type of a string literal. It is the same type as "&uint8[]". */
 prim_type
     : UINT8 | UINT16 | UINT32 | UINT64 | UINT128 | USIZE
     | INT8 | INT16 | INT32 | INT64 | INT128 | ISIZE
-    | FLOAT32 | FLOAT64 | FLOAT128
+    | FLOAT32 | FLOAT64
     | BOOL | CHAR_ | STR
     ;
 
 types_opt
-    : /* empty */
+    : /* empty */                       { $$ = node(N_LIST, 0, 0); }
     | types
     ;
 
 types
-    : type
-    | types COMMA type
+    : type                              { $$ = add(node(N_LIST, 0, 0), $1); }
+    | types COMMA type                  { $$ = add($1, $3); }
     ;
 
 /* ---- Statements ------------------------------------------------------ */
 
 block
-    : LBRACE stmts RBRACE
+    : LBRACE stmts RBRACE               { $$ = at(mk($2, N_BLOCK, END), $1); }
     ;
 
 stmts
-    : /* empty */
-    | stmts stmt
+    : /* empty */                       { $$ = node(N_LIST, 0, 0); }
+    | stmts stmt                        { $$ = add($1, $2); }
     ;
 
 stmt
     : var_decl
-    | fun_decl
-    | struct_decl
-    | union_decl
-    | type_decl
     | if_stmt
     | for_stmt
-    | LOOP block
-    | BREAK SEMI
-    | CONTINUE SEMI
-    | RETURN SEMI
-    | RETURN value SEMI
-    | SYSCALL SEMI
+    | LOOP block                        { $$ = mk($1, N_LOOP, $2, END); }
+    | BREAK SEMI                        { $$ = mk($1, N_BREAK, END); }
+    | CONTINUE SEMI                     { $$ = mk($1, N_CONTINUE, END); }
+    | RETURN SEMI                       { $$ = mk($1, N_RETURN, END); }
+    | RETURN value SEMI                 { $$ = mk($1, N_RETURN, $2, END); }
+    | SYSCALL SEMI                      { $$ = mk($1, N_SYSCALL, END); }
     | expr SEMI
-    | expr assign_op value SEMI
+    | expr assign_op value SEMI         { $$ = mk($2, N_ASSIGN, $1, $3, END); }
     ;
 
 assign_op
@@ -248,10 +256,14 @@ value
     | struct_lit
     ;
 
+/* The children of a "var" node: modifiers, declarator, type, value. */
 var_decl
     : VAR var_mods_opt declarator COLON type SEMI
+        { $$ = mk($1, N_VAR, $2, $3, $5, node(N_NONE, 0, 0), END); }
     | VAR var_mods_opt declarator ASSIGN expr SEMI
+        { $$ = mk($1, N_VAR, $2, $3, node(N_NONE, 0, 0), $5, END); }
     | VAR var_mods_opt declarator COLON type ASSIGN value SEMI
+        { $$ = mk($1, N_VAR, $2, $3, $5, $7, END); }
     ;
 
 /*
@@ -263,88 +275,102 @@ var_decl
  */
 declarator
     : IDENT
-    | STAR declarator
+    | STAR declarator                   { $$ = mk($1, N_DECL_PTR, $2, END); }
     ;
 
 var_mods_opt
-    : /* empty */
-    | LBRACKET var_mods RBRACKET
+    : /* empty */                       { $$ = node(N_LIST, 0, 0); }
+    | LBRACKET var_mods RBRACKET        { $$ = $2; }
     ;
 
 var_mods
-    : var_mod
-    | var_mods COMMA var_mod
+    : var_mod                           { $$ = add(node(N_LIST, 0, 0), $1); }
+    | var_mods COMMA var_mod            { $$ = add($1, $3); }
     ;
 
 var_mod
-    : VOLATILE
-    | CONST
-    | REG LBRACKET IDENT RBRACKET
+    : VOLATILE                          { $$ = mk($1, N_MOD, END); }
+    | CONST                             { $$ = mk($1, N_MOD, END); }
+    | REG LBRACKET IDENT RBRACKET       { $$ = mk($1, N_MOD, $3, END); }
     ;
 
+/* The children of an "if" node: condition, block, else part or "none". */
 if_stmt
     : IF expr block
-    | IF expr block ELSE block
-    | IF expr block ELSE if_stmt
+        { $$ = mk($1, N_IF, $2, $3, node(N_NONE, 0, 0), END); }
+    | IF expr block ELSE block          { $$ = mk($1, N_IF, $2, $3, $5, END); }
+    | IF expr block ELSE if_stmt        { $$ = mk($1, N_IF, $2, $3, $5, END); }
     ;
 
+/* The children of a "for-each" node: element, index or "none", slice, block. */
 for_stmt
-    : FOR expr block                                /* condition */
-    | FOR IDENT ASSIGN expr DOTDOT expr block       /* number range */
-    | FOR IDENT ASSIGN expr block                   /* elements of a slice */
-    | FOR IDENT COMMA IDENT ASSIGN expr block       /* element, index */
+    : FOR expr block                    { $$ = mk($1, N_WHILE, $2, $3, END); }
+    | FOR IDENT ASSIGN expr DOTDOT expr block
+        { $$ = mk($1, N_FOR_RANGE, $2, $4, $6, $7, END); }
+    | FOR IDENT ASSIGN expr block
+        { $$ = mk($1, N_FOR_EACH, $2, node(N_NONE, 0, 0), $4, $5, END); }
+    | FOR IDENT COMMA IDENT ASSIGN expr block
+        { $$ = mk($1, N_FOR_EACH, $2, $4, $6, $7, END); }
     ;
 
 /* ---- Expressions ----------------------------------------------------- */
 
 expr
     : unary
-    | expr OROR expr
-    | expr ANDAND expr
-    | expr EQ expr
-    | expr NE expr
-    | expr LT expr
-    | expr GT expr
-    | expr LE expr
-    | expr GE expr
-    | expr PIPE expr
-    | expr CARET expr
-    | expr AMP expr
-    | expr SHL expr
-    | expr SHR expr
-    | expr PLUS expr
-    | expr MINUS expr
-    | expr STAR expr
-    | expr SLASH expr
-    | expr PERCENT expr
-    | expr POW expr
-    | MINUS expr %prec UNARY
-    | NOT expr %prec UNARY
-    | TILDE expr %prec UNARY
+    | expr OROR expr                    { $$ = mk($2, N_BINARY, $1, $3, END); }
+    | expr ANDAND expr                  { $$ = mk($2, N_BINARY, $1, $3, END); }
+    | expr EQ expr                      { $$ = mk($2, N_BINARY, $1, $3, END); }
+    | expr NE expr                      { $$ = mk($2, N_BINARY, $1, $3, END); }
+    | expr LT expr                      { $$ = mk($2, N_BINARY, $1, $3, END); }
+    | expr GT expr                      { $$ = mk($2, N_BINARY, $1, $3, END); }
+    | expr LE expr                      { $$ = mk($2, N_BINARY, $1, $3, END); }
+    | expr GE expr                      { $$ = mk($2, N_BINARY, $1, $3, END); }
+    | expr PIPE expr                    { $$ = mk($2, N_BINARY, $1, $3, END); }
+    | expr CARET expr                   { $$ = mk($2, N_BINARY, $1, $3, END); }
+    | expr AMP expr                     { $$ = mk($2, N_BINARY, $1, $3, END); }
+    | expr SHL expr                     { $$ = mk($2, N_BINARY, $1, $3, END); }
+    | expr SHR expr                     { $$ = mk($2, N_BINARY, $1, $3, END); }
+    | expr PLUS expr                    { $$ = mk($2, N_BINARY, $1, $3, END); }
+    | expr MINUS expr                   { $$ = mk($2, N_BINARY, $1, $3, END); }
+    | expr STAR expr                    { $$ = mk($2, N_BINARY, $1, $3, END); }
+    | expr SLASH expr                   { $$ = mk($2, N_BINARY, $1, $3, END); }
+    | expr PERCENT expr                 { $$ = mk($2, N_BINARY, $1, $3, END); }
+    | expr POW expr                     { $$ = mk($2, N_BINARY, $1, $3, END); }
+    | MINUS expr %prec UNARY            { $$ = mk($1, N_UNARY, $2, END); }
+    | NOT expr %prec UNARY              { $$ = mk($1, N_UNARY, $2, END); }
+    | TILDE expr %prec UNARY            { $$ = mk($1, N_UNARY, $2, END); }
     ;
 
 unary
     : postfix
-    | STAR unary                        /* value behind a pointer */
-    | AMP unary                         /* address */
-    | SIZEOF unary                      /* also the name of a struct, */
-    | ALIGNOF unary                     /* a union or a type alias    */
+    | STAR unary                        { $$ = mk($1, N_UNARY, $2, END); }
+    | AMP unary                         { $$ = mk($1, N_UNARY, $2, END); }
+    | SIZEOF unary                      { $$ = mk($1, N_UNARY, $2, END); }
+    | ALIGNOF unary                     { $$ = mk($1, N_UNARY, $2, END); }
     | SIZEOF prim_type
+        { $$ = mk($1, N_UNARY, mk($2, N_TYPE_NAME, END), END); }
     | ALIGNOF prim_type
+        { $$ = mk($1, N_UNARY, mk($2, N_TYPE_NAME, END), END); }
     ;
 
+/* A range in brackets is valid only after "&". The parser does not check. */
 postfix
     : primary
-    | postfix DOT IDENT                 /* field, or "len" */
-    | postfix DOT INT                   /* tuple element */
-    | postfix DOT AMP IDENT             /* address of a field */
-    | postfix COLON LBRACE type RBRACE  /* cast */
-    | postfix LPAREN values_opt RPAREN
-    | postfix LBRACKET expr RBRACKET
-    | postfix LBRACKET expr DOTDOT expr RBRACKET   /* these four are */
-    | postfix LBRACKET expr DOTDOT RBRACKET        /* valid only     */
-    | postfix LBRACKET DOTDOT expr RBRACKET        /* after "&"      */
+    | postfix DOT IDENT                 { $$ = mk($3, N_MEMBER, $1, END); }
+    | postfix DOT INT                   { $$ = mk($3, N_MEMBER, $1, END); }
+    | postfix DOT AMP IDENT             { $$ = mk($4, N_MEMBER_ADDR, $1, END); }
+    | postfix COLON LBRACE type RBRACE  { $$ = mk($2, N_CAST, $1, $4, END); }
+    | postfix LPAREN values_opt RPAREN  { $$ = mk($2, N_CALL, $1, $3, END); }
+    | postfix LBRACKET expr RBRACKET    { $$ = mk($2, N_INDEX, $1, $3, END); }
+    | postfix LBRACKET expr DOTDOT expr RBRACKET
+        { $$ = mk($2, N_SLICE, $1, $3, $5, END); }
+    | postfix LBRACKET expr DOTDOT RBRACKET
+        { $$ = mk($2, N_SLICE, $1, $3, node(N_NONE, 0, 0), END); }
+    | postfix LBRACKET DOTDOT expr RBRACKET
+        { $$ = mk($2, N_SLICE, $1, node(N_NONE, 0, 0), $4, END); }
     | postfix LBRACKET DOTDOT RBRACKET
+        { $$ = mk($2, N_SLICE, $1, node(N_NONE, 0, 0), node(N_NONE, 0, 0),
+                  END); }
     ;
 
 primary
@@ -353,46 +379,48 @@ primary
     | FLOAT
     | CHAR
     | STRING
-    | TRUE
-    | FALSE
-    | NULL_
-    | LPAREN expr RPAREN
+    | TRUE                              { $$ = mk($1, N_BOOL, END); }
+    | FALSE                             { $$ = mk($1, N_BOOL, END); }
+    | NULL_                             { $$ = mk($1, N_NULL, END); }
+    | LPAREN expr RPAREN                { $$ = $2; }
     | LPAREN value COMMA values RPAREN  /* tuple, two or more elements */
-    | LBRACKET array_items RBRACKET
+        { $$ = at(mk(push_front($4, $2), N_TUPLE, END), $1); }
+    | LBRACKET RBRACKET                 { $$ = mk($1, N_ARRAY, END); }
+    | LBRACKET array_items RBRACKET     { $$ = at(mk($2, N_ARRAY, END), $1); }
     ;
 
 values_opt
-    : /* empty */
+    : /* empty */                       { $$ = node(N_LIST, 0, 0); }
     | values
     ;
 
 values
-    : value
-    | values COMMA value
+    : value                             { $$ = add(node(N_LIST, 0, 0), $1); }
+    | values COMMA value                { $$ = add($1, $3); }
     ;
 
 array_items
-    : array_item
-    | array_items COMMA array_item
+    : array_item                        { $$ = add(node(N_LIST, 0, 0), $1); }
+    | array_items COMMA array_item      { $$ = add($1, $3); }
     ;
 
 array_item
     : value
-    | ELLIPSIS                          /* fill with the 0-value */
-    | ELLIPSIS expr                     /* copy the elements of an array */
+    | ELLIPSIS                          { $$ = mk($1, N_FILL, END); }
+    | ELLIPSIS expr                     { $$ = mk($1, N_SPREAD, $2, END); }
     ;
 
 struct_lit
-    : LBRACE RBRACE
-    | LBRACE field_inits RBRACE
-    | LBRACE field_inits COMMA RBRACE
+    : LBRACE RBRACE                     { $$ = mk($1, N_STRUCT_LIT, END); }
+    | LBRACE field_inits RBRACE         { $$ = at(mk($2, N_STRUCT_LIT, END), $1); }
+    | LBRACE field_inits COMMA RBRACE   { $$ = at(mk($2, N_STRUCT_LIT, END), $1); }
     ;
 
 field_inits
-    : field_init
-    | field_inits COMMA field_init
+    : field_init                        { $$ = add(node(N_LIST, 0, 0), $1); }
+    | field_inits COMMA field_init      { $$ = add($1, $3); }
     ;
 
 field_init
-    : IDENT COLON value
+    : IDENT COLON value                 { $$ = mk($1, N_FIELD_INIT, $3, END); }
     ;

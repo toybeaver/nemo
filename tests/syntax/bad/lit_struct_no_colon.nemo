@@ -1,0 +1,4 @@
+# error: 3:17: error: unexpected '=', expected ':'
+fun main() {
+	var x: S = { a = 1 };
+}

@@ -1,0 +1,4 @@
+# error: 3:13: error: cannot read through int32, which is not a pointer
+fun main() {
+	var x = 2 ** 3;
+}

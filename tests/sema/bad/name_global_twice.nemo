@@ -1,0 +1,6 @@
+# error: 3:5: error: 'g' is already declared in this scope
+var g: int32;
+var g: int32;
+fun main() {
+	
+}

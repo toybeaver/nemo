@@ -1,0 +1,4 @@
+# error: 3:10: error: the string has no closing quote
+fun main() {
+	var s = "never closed;
+}

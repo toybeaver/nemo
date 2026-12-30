@@ -1,0 +1,6 @@
+# error: 3:10: error: type 'A' refers to itself
+type A = B;
+type B = A;
+fun main() {
+	
+}

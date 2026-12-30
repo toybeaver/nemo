@@ -1,0 +1,4 @@
+# error: 3:17: error: expected int32, found bool
+fun main() {
+	var x: int32 = true;
+}

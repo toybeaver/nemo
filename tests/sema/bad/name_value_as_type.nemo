@@ -1,0 +1,5 @@
+# error: 4:9: error: 'g' is not a type
+var g: int32;
+fun main() {
+	var x: g;
+}

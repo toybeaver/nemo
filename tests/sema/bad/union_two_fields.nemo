@@ -1,0 +1,5 @@
+# error: 4:21: error: a union literal can set only one field
+union U { i: int16; b: int8; }
+fun main() {
+	var u: U = { i: 1, b: 2 };
+}

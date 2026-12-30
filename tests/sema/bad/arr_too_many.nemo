@@ -1,0 +1,4 @@
+# error: 3:20: error: the array literal has 3 elements, but the type uint8[2] has 2
+fun main() {
+	var a: uint8[2] = [1, 2, 3, ...];
+}

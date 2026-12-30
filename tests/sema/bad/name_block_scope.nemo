@@ -1,0 +1,5 @@
+# error: 4:2: error: 'a' is not declared
+fun main() {
+	if true { var a = 1; }
+	a = 2;
+}

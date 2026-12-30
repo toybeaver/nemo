@@ -1,0 +1,4 @@
+# error: 3:14: error: unexpected '='
+fun main() {
+	var b = x === y;
+}

@@ -1,0 +1,5 @@
+# error: 4:19: error: the operands have different types: bool and int32
+fun main() {
+	var x = 1;
+	var y = (x > 20) * x;
+}

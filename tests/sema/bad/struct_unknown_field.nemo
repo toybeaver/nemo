@@ -1,0 +1,5 @@
+# error: 4:15: error: S has no field 'c'
+struct S { a: int32; b: bool; }
+fun main() {
+	var s: S = { c: 1 };
+}

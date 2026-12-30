@@ -1,0 +1,15 @@
+fun main() {
+	if a { } else if b { } else { }
+	if a { }
+	for a < b { }
+	for i = 0..n { }
+	for el = &s[..] { }
+	for el, i = &s[..2] { }
+	loop { break; continue; }
+	return;
+	_syscall;
+	f(1, { a: 1 }, [1, ...], (1, 2));
+	x.y.0.&z = s[1]:{int64};
+	*p += 1;
+	return { a: [{ b: 1 }], };
+}

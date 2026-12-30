@@ -1,0 +1,2 @@
+# error: 2:32: error: the compiler uses register 'bpl' for the stack
+fun main() { var[volatile, reg[bpl]] x: uint8; }

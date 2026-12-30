@@ -1,0 +1,156 @@
+struct Point {
+	x: int32;
+	y: int32;
+}
+
+type BinaryOp = fun(int32, int32)[int32];
+
+fun add(x: int32, y: int32) int32 { return x + y; }
+fun mul(x: int32, y: int32) int32 { return x * y; }
+
+fun factorial(n: int64) int64 {
+	if n <= 1 { return 1; }
+	return n * factorial(n - 1);
+}
+
+fun fib(n: int32) int32 {
+	if n < 2 { return n; }
+	return fib(n - 1) + fib(n - 2);
+}
+
+# Functions that call each other. The order of declarations is free.
+fun is_even(n: uint32) bool {
+	if n == 0 { return true; }
+	return is_odd(n - 1);
+}
+
+fun is_odd(n: uint32) bool {
+	if n == 0 { return false; }
+	return is_even(n - 1);
+}
+
+# More arguments than registers: the last ones go on the stack.
+fun many(a: int64, b: int64, c: int64, d: int64, e: int64, f: int64,
+         g: int64, h: int64, i: int64) int64 {
+	return a + b * 10 + c * 100 + d * 1000 + e * 10000 + f * 100000 +
+	       g * 1000000 + h * 10000000 + i * 100000000;
+}
+
+fun many_floats(a: float64, b: float64, c: float64, d: float64, e: float64,
+                f: float64, g: float64, h: float64, i: float64,
+                j: float64) float64 {
+	return a + b * 2.0 + c * 3.0 + d * 4.0 + e * 5.0 + f * 6.0 + g * 7.0 +
+	       h * 8.0 + i * 9.0 + j * 10.0;
+}
+
+fun mixed(a: int8, x: float32, b: uint16, y: float64, c: int64, p: *int32,
+          ok: bool, ch: char) int64 {
+	var r = a:{int64} + x:{int64} + b:{int64} + y:{int64} + c + (*p):{int64};
+	if ok { r += 1000; }
+	if ch == 'z' { r += 10000; }
+	return r;
+}
+
+# "&" puts a parameter in memory. The other parameters keep their values.
+fun addressed(a: int64, b: int64, c: int64, d: int64, e: int64, f: int64,
+              g: int64) int64 {
+	var *pa = &a;
+	var *pd = &d;
+	var *pg = &g;
+	*pa += 1;
+	*pd += 1;
+	*pg += 1;
+	return a + b * 10 + c * 100 + d * 1000 + e * 10000 + f * 100000 +
+	       g * 1000000;
+}
+
+fun apply(f: BinaryOp, a: int32, b: int32) int32 { return f(a, b); }
+
+fun pick(want_mul: bool) BinaryOp {
+	if want_mul { return mul; }
+	return sub;
+}
+fun sub(x: int32, y: int32) int32 { return x - y; }
+
+# A struct, a tuple and an array are copies in the function.
+fun change_point(p: Point) int32 {
+	p.x = 100;
+	return p.x + p.y;
+}
+
+fun change_array(values: int32[4]) int32 {
+	values[0] = 100;
+	return values[0] + values[3];
+}
+
+fun make_point(x: int32, y: int32) Point { return { x: x, y: y }; }
+
+fun swap(pair: (int32, int32)) (int32, int32) { return (pair.1, pair.0); }
+
+fun squares() int32[4] { return [1, 4, 9, 16]; }
+
+fun move_point(p: Point, dx: int32) Point {
+	p.x += dx;
+	return p;
+}
+
+fun through_pointer(p: *Point) { p.y = 77; }
+
+# Global names are valid before their declaration.
+fun outer(n: int32) int32 { return n + scale + twice(n); }
+fun twice(n: int32) int32 { return n * 2; }
+var scale: int32 = 1;
+
+fun nothing() { }
+
+fun main() {
+	show("add", add(2, 3):{int64});
+	show("factorial", factorial(20));
+	show("fib", fib(20):{int64});
+	show_b("is_even 10", is_even(10));
+	show_b("is_odd 10", is_odd(10));
+	show("many", many(1, 2, 3, 4, 5, 6, 7, 8, 9));
+	show_f("many floats", many_floats(1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0,
+	                                  1.0, 0.5));
+	show("addressed", addressed(1, 2, 3, 4, 5, 6, 7));
+	var seven = 7;
+	show("mixed", mixed(-1, 2.5, 3, 4.5, 5, &seven, true, 'z'));
+
+	# The name of a function is a value.
+	var op = add;
+	show("value", op(10, 20):{int64});
+	op = mul;
+	show("assigned", op(10, 20):{int64});
+	show("argument", apply(add, 3, 4):{int64});
+	show("returned sub", pick(false)(10, 4):{int64});
+	show("returned mul", apply(pick(true), 10, 4):{int64});
+	var table: BinaryOp[2] = [add, mul];
+	show("table", (table[0](5, 6) + table[1](5, 6)):{int64});
+	show_b("same function", op == mul);
+	show_b("other function", op == add);
+	var none: BinaryOp = null;
+	show_b("null function", none == null);
+
+	var p: Point = { x: 1, y: 2 };
+	show("copy of struct", change_point(p):{int64});
+	show("struct not changed", p.x:{int64});
+	var values = [1, 2, 3, 4];
+	show("copy of array", change_array(values):{int64});
+	show("array not changed", values[0]:{int64});
+
+	var made = make_point(5, 6);
+	show("struct result", (made.x * 10 + made.y):{int64});
+	show("field of result", make_point(8, 9).y:{int64});
+	var swapped = swap((1, 2));
+	show("tuple result", (swapped.0 * 10 + swapped.1):{int64});
+	var sq = squares();
+	show("array result", (sq[0] + sq[1] + sq[2] + sq[3]):{int64});
+	show("index of result", squares()[2]:{int64});
+	p = move_point(p, 10);
+	show("same struct in and out", (p.x * 10 + p.y):{int64});
+	through_pointer(&p);
+	show("pointer argument", p.y:{int64});
+
+	show("names below", outer(5):{int64});
+	nothing();
+}

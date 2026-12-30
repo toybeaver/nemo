@@ -1,0 +1,5 @@
+# error: 2:8: error: 'Node' contains itself. Use a pointer
+struct Node { value: int32; next: Node; }
+fun main() {
+	
+}

@@ -1,0 +1,2 @@
+# error: 2:26: error: the type int64[1000000000000000000] is too large
+fun main() { var x: int64[1000000000000000000]; }

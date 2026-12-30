@@ -1,0 +1,5 @@
+# error: 4:5: error: the initial value needs too much stack
+struct Big { a: uint8[400000000]; }
+var a: Big;
+var b: uint8 = [...a.a][0] + [...a.a][1] + [...a.a][2];
+fun main() { }

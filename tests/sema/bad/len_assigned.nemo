@@ -1,0 +1,5 @@
+# error: 4:4: error: cannot assign to this expression
+fun main() {
+	var a = [1, 2];
+	a.len = 3;
+}

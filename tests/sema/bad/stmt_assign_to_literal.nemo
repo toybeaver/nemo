@@ -1,0 +1,4 @@
+# error: 3:2: error: cannot assign to this expression
+fun main() {
+	1 = 2;
+}

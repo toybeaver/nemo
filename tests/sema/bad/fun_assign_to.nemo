@@ -1,0 +1,5 @@
+# error: 4:2: error: cannot assign to this expression
+fun f() { }
+fun main() {
+	f = f;
+}

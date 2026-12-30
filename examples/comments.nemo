@@ -1,0 +1,19 @@
+# A line comment ends at the end of the line.
+
+##
+A block comment starts with two hash signs and ends with two hash signs.
+It can contain line breaks, and a single # does not end it.
+##
+
+## A backslash stops the delimiter: \#\# does not end this comment. ##
+
+###
+Three hash signs are a block delimiter and then one more hash sign.
+The line below ends the block. Its last hash sign starts a line comment.
+###
+
+# Four hash signs open and close an empty block. The text after them is
+# code, so the next line declares two variables.
+#### var after_empty_comment: int32 = 1; #### var same_here: int32 = 2;
+
+fun main() { } # A comment can follow code.

@@ -1,0 +1,4 @@
+# error: 3:6: error: expected bool, found an integer
+fun main() {
+	for 1 { }
+}

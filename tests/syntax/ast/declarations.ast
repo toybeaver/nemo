@@ -1,0 +1,59 @@
+list
+  var
+    list
+      mod const
+      mod volatile
+      mod reg
+        ident rax
+    ident g
+    type int64
+    int 1
+  struct S
+    list
+      field a
+        type int32
+      field b
+        ptr-type
+          type S
+  union U
+    list
+      field i
+        type int32
+      field f
+        type float32
+  typedef T
+    type S
+  fun f
+    list
+      param a
+        type int32
+      param b
+        slice-type
+          type uint8
+    tuple-type
+      type int32
+      type bool
+    block
+      var
+        list
+        ident x
+        none
+        int 1
+      var
+        list
+        ident y
+        type S
+        none
+      var
+        list
+        ident z
+        type S
+        struct-lit
+          field-init a
+            int 1
+          field-init b
+            null
+      return
+        tuple
+          int 1
+          bool true

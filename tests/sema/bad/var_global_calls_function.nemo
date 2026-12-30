@@ -1,0 +1,4 @@
+# error: 3:27: error: the initial value of a global variable cannot call a function
+fun next() int32 { return 1; }
+var computed: int32 = next();
+fun main() { }

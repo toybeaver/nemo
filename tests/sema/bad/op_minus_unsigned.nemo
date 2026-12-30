@@ -1,0 +1,5 @@
+# error: 4:10: error: operator '-' does not work on uint32
+fun main() {
+	var a: uint32 = 1;
+	var b = -a;
+}

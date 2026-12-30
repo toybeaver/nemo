@@ -1,0 +1,5 @@
+# error: 2:5: error: the function needs too much stack
+fun main() {
+	var a: uint8[1000000000];
+	var b: uint8[1000000000];
+}

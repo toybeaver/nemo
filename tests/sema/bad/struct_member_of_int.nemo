@@ -1,0 +1,5 @@
+# error: 4:12: error: int32 has no member 'x'
+fun main() {
+	var a = 1;
+	var b = a.x;
+}

@@ -1,0 +1,50 @@
+fun add(x: int32, y: int32) int32 { return x + y; }
+
+fun run() { }
+
+# A function type always has brackets for the return type.
+type BinaryOp = fun(int32, int32)[int32];
+type Callback = fun()[];
+type Handlers = fun()[][8];           # array of 8 functions
+
+fun apply(f: fun(int32, int32)[int32], a: int32, b: int32) int32 {
+	return f(a, b);
+}
+
+# A function can use a function that is below it.
+fun pick(negate: bool) BinaryOp {
+	if negate { return sub; }
+	return add;
+}
+
+fun sub(x: int32, y: int32) int32 { return x - y; }
+
+fun bounds(values: &int32[]) (int32, int32) {
+	return (values[0], values[values.len - 1]);
+}
+
+fun first(values: &int32[]) *int32 {
+	return &values[0];
+}
+
+struct Button {
+	on_click: fun()[];
+}
+
+fun main(args: &str[]) {
+	# The name of a function is a value.
+	var op = add;
+	var same: BinaryOp = add;
+	var apply_ref = apply;
+
+	var three = op(1, 2);
+	var seven = apply(add, 3, 4);
+	var one = apply_ref(pick(true), 3, 2);
+	var chained = pick(false)(1, 1);
+
+	var button: Button = { on_click: run };
+	button.on_click();
+
+	var program_name = args[0];
+	run();
+}

@@ -1,0 +1,4 @@
+# error: 3:10: error: the type of 'null' is not known here
+fun main() {
+	var x = null;
+}

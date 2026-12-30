@@ -1,0 +1,4 @@
+# error: 3:22: error: unexpected '['
+fun main() {
+	var x = sizeof uint8[10];
+}

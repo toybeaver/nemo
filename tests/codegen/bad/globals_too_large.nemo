@@ -1,0 +1,4 @@
+# error: 3:5: error: the global variables are too large
+var a: uint8[1000000000];
+var b: uint8[1000000000];
+fun main() { }

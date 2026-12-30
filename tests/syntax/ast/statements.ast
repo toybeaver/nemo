@@ -1,0 +1,84 @@
+list
+  fun main
+    list
+    none
+    block
+      if
+        ident a
+        block
+        if
+          ident b
+          block
+          block
+      if
+        ident a
+        block
+        none
+      while
+        binary <
+          ident a
+          ident b
+        block
+      for-range
+        ident i
+        int 0
+        ident n
+        block
+      for-each
+        ident el
+        none
+        unary &
+          slice
+            ident s
+            none
+            none
+        block
+      for-each
+        ident el
+        ident i
+        unary &
+          slice
+            ident s
+            none
+            int 2
+        block
+      loop
+        block
+          break
+          continue
+      return
+      syscall
+      call
+        ident f
+        list
+          int 1
+          struct-lit
+            field-init a
+              int 1
+          array
+            int 1
+            fill
+          tuple
+            int 1
+            int 2
+      assign =
+        member-addr z
+          member 0
+            member y
+              ident x
+        cast
+          index
+            ident s
+            int 1
+          type int64
+      assign +=
+        unary *
+          ident p
+        int 1
+      return
+        struct-lit
+          field-init a
+            array
+              struct-lit
+                field-init b
+                  int 1

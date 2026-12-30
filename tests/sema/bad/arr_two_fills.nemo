@@ -1,0 +1,4 @@
+# error: 3:29: error: an array literal can have only one '...'
+fun main() {
+	var a: uint8[4] = [..., 1, ...];
+}

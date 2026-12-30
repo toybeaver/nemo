@@ -1,0 +1,4 @@
+# error: 3:9: error: unexpected 'y'
+fun main() {
+	if (x) y = 1;
+}

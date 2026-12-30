@@ -1,0 +1,4 @@
+# error: 3:10: error: the number is not valid
+fun main() {
+	var x = 12abc;
+}

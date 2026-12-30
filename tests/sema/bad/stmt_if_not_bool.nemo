@@ -1,0 +1,4 @@
+# error: 3:5: error: expected bool, found an integer
+fun main() {
+	if 1 { }
+}

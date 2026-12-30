@@ -1,0 +1,6 @@
+# error: 3:5: error: 'f' is already declared in this scope
+fun f() { }
+fun f() { }
+fun main() {
+	
+}

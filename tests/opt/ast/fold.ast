@@ -1,0 +1,184 @@
+list
+  fun constants
+    list
+    none
+    block
+      var
+        list
+        ident a : int32
+        none
+        const 14 : int32
+      var
+        list
+        ident b : uint8
+        type uint8
+        const 44 : uint8
+      var
+        list
+        ident c : int32
+        none
+        const 2 : int32
+      var
+        list
+        ident d : int32
+        none
+        const -13 : int32
+      var
+        list
+        ident e : int32
+        none
+        const 1024 : int32
+      var
+        list
+        ident f : int32
+        none
+        const 0 : int32
+      var
+        list
+        ident g : float64
+        none
+        const 5.5 : float64
+      var
+        list
+        ident h : float32
+        type float32
+        const 0.333333 : float32
+      var
+        list
+        ident i : bool
+        none
+        const 0 : bool
+      var
+        list
+        ident j : bool
+        none
+        const 1 : bool
+      var
+        list
+        ident k : uint8
+        none
+        const 44 : uint8
+      var
+        list
+        ident l : int32
+        none
+        const 67 : int32
+      var
+        list
+        ident m : usize
+        none
+        const 10 : usize
+      var
+        list
+        ident n : uint64
+        type uint64
+        const 9223372036854775807 : uint64
+      var
+        list
+        ident o : int32
+        none
+        const -256 : int32
+      var
+        list
+        ident p : int32
+        none
+        const -4 : int32
+  fun not_constant
+    list
+      param x : int32
+        type int32
+    none
+    block
+      var
+        list
+        ident a : int32
+        none
+        binary / : int32
+          int 1 : int32
+          int 0 : int32
+      var
+        list
+        ident b : int32
+        none
+        binary << : int32
+          int 1 : int32
+          int 40 : int32
+      var
+        list
+        ident c : int32
+        none
+        binary + : int32
+          ident x : int32
+          int 1 : int32
+      var
+        list
+        ident d : float64
+        none
+        binary $ : float64
+          int 2 : float64
+          float 0.5 : float64
+  fun logic
+    list
+      param x : bool
+        type bool
+    none
+    block
+      var
+        list
+        ident a : bool
+        none
+        ident x : bool
+      var
+        list
+        ident b : bool
+        none
+        const 0 : bool
+      var
+        list
+        ident c : bool
+        none
+        const 1 : bool
+      var
+        list
+        ident d : bool
+        none
+        ident x : bool
+  fun call
+    list
+    type bool
+    block
+      return
+        bool true : bool
+  fun branches
+    list
+    type int32
+    block
+      block
+        call : bool
+          ident call : fun()[bool]
+          list
+      none
+      block
+        return
+          int 4 : int32
+  fun loops
+    list
+    none
+    block
+      none
+      loop
+        block
+          break
+  fun dead
+    list
+    type int32
+    block
+      loop
+        block
+          break
+      return
+        int 1 : int32
+  fun main
+    list
+    none
+    block

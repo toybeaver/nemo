@@ -1,0 +1,4 @@
+# error: 3:10: error: this array literal needs a known array type
+fun main() {
+	var a = [1, ...];
+}

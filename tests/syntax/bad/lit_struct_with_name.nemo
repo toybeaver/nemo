@@ -1,0 +1,4 @@
+# error: 3:11: error: unexpected '{'
+fun main() {
+	var x = S{ a: 1 };
+}

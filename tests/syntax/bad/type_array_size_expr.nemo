@@ -1,0 +1,4 @@
+# error: 3:15: error: unexpected 'n', expected 'integer'
+fun main() {
+	var a: uint8[n + 1];
+}

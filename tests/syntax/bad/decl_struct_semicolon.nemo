@@ -1,0 +1,2 @@
+# error: 2:23: error: unexpected ';'
+struct S { a: int32; };

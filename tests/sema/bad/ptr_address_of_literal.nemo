@@ -1,0 +1,4 @@
+# error: 3:11: error: cannot take the address of this expression
+fun main() {
+	var *p = &1;
+}

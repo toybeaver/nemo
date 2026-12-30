@@ -1,0 +1,4 @@
+# error: 3:12: error: unexpected ';', expected 'identifier' or 'integer' or '&'
+fun main() {
+	var x = a.;
+}

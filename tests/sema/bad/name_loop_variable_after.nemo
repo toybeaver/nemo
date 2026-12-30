@@ -1,0 +1,5 @@
+# error: 4:10: error: 'i' is not declared
+fun main() {
+	for i = 0..3 { }
+	var x = i;
+}

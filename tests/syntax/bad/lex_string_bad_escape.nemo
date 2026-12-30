@@ -1,0 +1,4 @@
+# error: 3:15: error: the string has a bad escape or a bad UTF-8 character
+fun main() {
+	var s = "bad \x escape";
+}

@@ -1,0 +1,17 @@
+and = true
+and false = false
+or = true
+or false = false
+not = false
+not not = true
+eq = true
+ne = true
+and stops = 10
+or stops = 1
+all run = 13
+result = true
+precedence = true
+precedence 2 = false
+not and compare = true
+conditions = 121
+safe read = false

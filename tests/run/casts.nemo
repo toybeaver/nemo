@@ -1,0 +1,62 @@
+fun main() {
+	# To a larger integer: the sign of the source type decides.
+	var i8: int8 = -3;
+	var u8: uint8 = 253;
+	show("int8 to int64", i8:{int64});
+	show_u("int8 to uint64", i8:{uint64});
+	show("uint8 to int64", u8:{int64});
+	show("int8 to int16", i8:{int16}:{int64});
+	show_u("int8 to uint16", i8:{uint16}:{uint64});
+	show_u("uint8 to uint32", u8:{uint32}:{uint64});
+
+	# To a smaller integer: the high bits go away.
+	var wide: int64 = 0x123456789A;
+	show("int64 to int32", wide:{int32}:{int64});
+	show("int64 to int16", wide:{int16}:{int64});
+	show("int64 to int8", wide:{int8}:{int64});
+	show_u("int64 to uint8", wide:{uint8}:{uint64});
+	var negative: int32 = -1;
+	show_u("int32 to uint32", negative:{uint32}:{uint64});
+	show_u("int32 to uint64", negative:{uint64});
+	show_u("int32 to uint8", negative:{uint8}:{uint64});
+
+	# Integers and floats.
+	var f: float64 = 3.99;
+	show("float to int", f:{int64});
+	show("negative float to int", (-f):{int32}:{int64});
+	show_u("float to uint8", f:{uint8}:{uint64});
+	var n: int32 = -7;
+	show_f("int to float", n:{float64});
+	var single: float32 = 1.5;
+	show_f("float32 to float64", single:{float64});
+	show_f("float64 to float32", f:{float32}:{float64});
+	show_f("int to float32", n:{float32}:{float64});
+	var huge: uint64 = 18446744073709551615;
+	show_f("uint64 max to float", huge:{float64} / 1000000000000.0);
+	var top: uint64 = 9223372036854775808;
+	show_f("uint64 top bit to float", top:{float64} / 1000000000000.0);
+	var top_f: float64 = 9223372036854775808.0;
+	show_u("float to uint64 top bit", top_f:{uint64});
+	show_u("float to uint64 above", (top_f * 1.5):{uint64});
+	show_u("float32 to uint64", single:{uint64});
+	show_u("uint32 to float and back", (4000000000:{uint32}:{float64}):{uint64});
+
+	# char and integers.
+	var letter = 'A';
+	show("char to int", letter:{int32}:{int64});
+	var code: uint32 = 98;
+	show_b("int to char", code:{char} == 'b');
+	show_u("char to uint8", letter:{uint8}:{uint64});
+
+	# Pointers and integers.
+	var address: usize = 0x1000;
+	var *p = address:{*uint8};
+	show_u("pointer to int", p:{usize});
+	var value: int32 = 0x01020304;
+	var *bytes = (&value):{*uint8};
+	show_u("first byte", (*bytes):{uint64});
+
+	# A cast of a constant.
+	show("constant", 300:{int64});
+	show_u("constant float", 2.75:{uint64});
+}

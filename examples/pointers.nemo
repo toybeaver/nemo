@@ -1,0 +1,46 @@
+struct Point {
+	x: int32;
+	y: int32;
+}
+
+# In a parameter, a field or a cast, the "*" is part of the type.
+fun reset(p: *Point) {
+	p.x = 0;
+	p.y = 0;
+}
+
+fun main() {
+	var x = 10;
+
+	# In a "var", the "*" goes before the name.
+	var *x_ref = &x;
+	var *typed_ref: int32 = &x;
+	var *empty: uint8;              # the 0-value of a pointer is null
+
+	# A prefix "*" reads or writes the value behind the pointer.
+	var y = *x_ref;
+	*x_ref = 5;
+	var product = y * *x_ref;       # "**" is always two "*"
+
+	# Pointer to a pointer.
+	var **x_ref_ref = &x_ref;
+	**x_ref_ref = 6;
+
+	# Pointers and arrays.
+	var *to_array: uint8[10];       # pointer to an array of 10 uint8
+	var of_pointers: *uint8[10];    # array of 10 pointers
+	var *both: *uint8[10];          # pointer to an array of 10 pointers
+
+	# A field of a struct pointer needs no "*".
+	var point: Point = { x: 1, y: 2 };
+	var *p = &point;
+	var px = p.x;
+	var *py = p.&y;                 # address of a field
+	reset(p);
+
+	# Casts between pointer types, and to a pointer from an integer.
+	var *bytes = x_ref:{*uint8};
+	var address: usize = 0x1000;
+	var *raw = address:{*uint8};
+	if empty == null { }
+}

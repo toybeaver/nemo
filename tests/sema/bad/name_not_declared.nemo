@@ -1,0 +1,4 @@
+# error: 3:2: error: 'x' is not declared
+fun main() {
+	x = 1;
+}

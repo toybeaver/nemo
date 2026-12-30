@@ -1,0 +1,4 @@
+# error: 3:16: error: unexpected '<'
+fun main() {
+	var b = 1 < 2 < 3;
+}

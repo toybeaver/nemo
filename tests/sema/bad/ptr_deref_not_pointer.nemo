@@ -1,0 +1,5 @@
+# error: 4:10: error: cannot read through int32, which is not a pointer
+fun main() {
+	var a = 1;
+	var b = *a;
+}

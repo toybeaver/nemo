@@ -1,0 +1,197 @@
+list
+  var
+    list
+    ident first : usize
+    type usize
+    binary * : usize
+      unary sizeof : usize
+        ident Point : Point
+      int 2 : usize
+  var
+    list
+    ident second : usize
+    type usize
+    binary + : usize
+      ident first : usize
+      int 1 : usize
+  var
+    list
+    ident handler : fun(int64)[int64]
+    fun-type
+      list
+        type int64
+      type int64
+    ident twice : fun(int64)[int64]
+  fun twice
+    list
+      param n : int64
+        type int64
+    type int64
+    block
+      return
+        binary + : int64
+          binary * : int64
+            ident n : int64
+            int 2 : int64
+          cast : int64
+            member x : int32
+              ident origin : Point
+            type int64
+  var
+    list
+    ident origin : Point
+    type Point
+    none
+  struct Point
+    list
+      field x : int32
+        type int32
+      field y : int32
+        type int32
+  fun literals
+    list
+    none
+    block
+      var
+        list
+        ident a : int32
+        none
+        int 2147483647 : int32
+      var
+        list
+        ident b : int64
+        none
+        int 2147483648 : int64
+      var
+        list
+        ident c : int32
+        none
+        unary - : int32
+          int 2147483648 : int32
+      var
+        list
+        ident d : int64
+        none
+        unary - : int64
+          int 2147483649 : int64
+      var
+        list
+        ident e : int64
+        none
+        int 9223372036854775807 : int64
+      var
+        list
+        ident f : int128
+        none
+        int 9223372036854775808 : int128
+      var
+        list
+        ident g : int64
+        none
+        unary - : int64
+          int 9223372036854775808 : int64
+      var
+        list
+        ident h : int128
+        none
+        int 170141183460469231731687303715884105727 : int128
+      var
+        list
+        ident i : int128
+        none
+        unary - : int128
+          int 170141183460469231731687303715884105728 : int128
+      var
+        list
+        ident j : int64
+        none
+        binary + : int64
+          int 1 : int64
+          int 4294967296 : int64
+      var
+        list
+        ident k : uint128
+        type uint128
+        int 340282366920938463463374607431768211455 : uint128
+      var
+        list
+        ident l : float32
+        type float32
+        int 10 : float32
+      var
+        list
+        ident m : int128
+        none
+        int 0xFFFFFFFFFFFFFFFFF : int128
+  typedef Bytes
+    array-type
+      type uint8
+      int 4
+  fun members
+    list
+      param p : *Point
+        ptr-type
+          type Point
+      param t : *(int32, bool)
+        ptr-type
+          tuple-type
+            type int32
+            type bool
+      param a : *(uint8[4])
+        ptr-type
+          type Bytes
+      param s : *&uint8[]
+        ptr-type
+          slice-type
+            type uint8
+      param pointers : *uint8[4]
+        array-type
+          ptr-type
+            type uint8
+          int 4
+    type usize
+    block
+      assign =
+        member x : int32
+          ident p : *Point
+        member 0 : int32
+          ident t : *(int32, bool)
+      assign =
+        member 1 : bool
+          ident t : *(int32, bool)
+        binary == : bool
+          member y : int32
+            ident p : *Point
+          int 0 : int32
+      return
+        binary + : usize
+          binary + : usize
+            member len : usize
+              ident a : *(uint8[4])
+            member len : usize
+              ident s : *&uint8[]
+          member len : usize
+            ident pointers : *uint8[4]
+  fun after_loop
+    list
+    type int32
+    block
+      loop
+        block
+          return
+            int 10 : int32
+      return
+        int 5 : int32
+  fun after_break
+    list
+    type int32
+    block
+      loop
+        block
+          break
+      return
+        int 32 : int32
+  fun main
+    list
+    none
+    block

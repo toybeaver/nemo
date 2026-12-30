@@ -1,0 +1,64 @@
+list
+  fun main
+    list
+    none
+    block
+      assign =
+        ident a
+        member 1
+          member 0
+            ident t
+      assign =
+        ident a
+        float 1.5
+      for-range
+        ident i
+        int 0
+        int 10
+        block
+      assign =
+        ident a
+        unary &
+          slice
+            ident s
+            int 1
+            none
+      assign =
+        ident a
+        binary &&
+          ident x
+          ident y
+      assign =
+        ident a
+        binary &
+          ident x
+          unary &
+            ident y
+      assign =
+        ident a
+        array
+          spread
+            ident b
+          fill
+      assign =
+        ident a
+        binary +
+          int 0x1F
+          int 0b101
+      assign =
+        ident a
+        char '\''
+      assign =
+        ident a
+        string "a # b ## c"
+      assign <<=
+        ident a
+        int 1
+      assign <<=
+        ident a
+        int 2
+      assign =
+        ident _x1
+        binary +
+          ident iff
+          ident int32x

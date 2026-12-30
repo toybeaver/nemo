@@ -1,0 +1,36 @@
+add = 9.500000
+sub = -5.500000
+mul = 15.000000
+div = 3.750000
+neg = -7.500000
+literal as float = 8.500000
+call = 3.750000
+mix = 10.000000
+float32 add = 0.300000
+float32 mul = 0.020000
+float32 div = 2.000000
+float32 neg = -0.100000
+float32 0.1 is float64 0.1 = false
+lt = false
+gt = true
+le = true
+ge = false
+eq = true
+ne = false
+negative lt = true
+nan == nan = false
+nan != nan = true
+nan < 1 = false
+nan >= 1 = false
+infinite > 1e18 = true
+compound = 9.000000
+total = 11.250000
+power = 1024.000000
+root = 1.414214
+negative exponent = 0.010000
+negative base = -512.000000
+power of 0 = 1.000000
+float32 = 2.250000
+compound power = 8.000000
+not a number = true
+infinite = true

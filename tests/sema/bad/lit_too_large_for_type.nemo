@@ -1,0 +1,4 @@
+# error: 3:17: error: 256 does not fit the type uint8
+fun main() {
+	var x: uint8 = 256;
+}

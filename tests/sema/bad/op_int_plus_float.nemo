@@ -1,0 +1,6 @@
+# error: 5:12: error: the operands have different types: int32 and float64
+fun main() {
+	var a = 1;
+	var b = 2.5;
+	var c = a + b;
+}

@@ -1,0 +1,76 @@
+# The system calls here are "write" (1) and "getpid" (39).
+
+fun raw_write(text: str) int64 {
+	var[volatile, reg[rax]] number: int64 = 1;
+	var[volatile, reg[rdi]] fd: int64 = 1;
+	var[volatile, reg[rsi]] *data: uint8 = &text[0];
+	var[volatile, reg[rdx]] count: usize = text.len;
+	_syscall;
+	# After the call, the variable reads the result from the register.
+	return number;
+}
+
+fun bad_fd() int64 {
+	var[volatile, reg[rax]] number: int64 = 1;
+	var[volatile, reg[rdi]] fd: int64 = -1;
+	var[volatile, reg[rsi]] *data: uint8 = null;
+	var[volatile, reg[rdx]] count: usize = 0;
+	_syscall;
+	return number;
+}
+
+# A second variable for the same register is the same register.
+fun two_names() int64 {
+	var[volatile, reg[rax]] number: int64 = 39;
+	_syscall;
+	var[volatile, reg[rax]] result: int64;
+	return result;
+}
+
+# Smaller parts of a register.
+fun parts() int64 {
+	var[volatile, reg[eax]] number: int32 = 39;
+	_syscall;
+	var first = number;
+	var[volatile, reg[rax]] full: uint64 = 0x1122334455667788;
+	var[volatile, reg[ax]] word: uint16;
+	var[volatile, reg[al]] low: uint8;
+	var[volatile, reg[ah]] high: uint8;
+	var r = word:{int64} * 1000000 + low:{int64} * 1000 + high:{int64};
+	high = 0;
+	low = 0xFF;
+	if full != 0x11223344556600FF { return -1; }
+	# A write to a 32-bit register sets the other 32 bits to 0.
+	number = 5;
+	if full != 5 { return -2; }
+	if first <= 0 { return -3; }
+	return r;
+}
+
+# A call between the writes does not change the registers of this function.
+fun with_call() int64 {
+	var[volatile, reg[rax]] number: int64 = 1;
+	var[volatile, reg[rdi]] fd: int64 = 1;
+	var text = "from with_call\n";
+	show("a call", 1);
+	var[volatile, reg[rsi]] *data: uint8 = &text[0];
+	var[volatile, reg[rdx]] count: usize = text.len;
+	_syscall;
+	return number;
+}
+
+fun main() {
+	show("written", raw_write("raw text\n"));
+	show("error", bad_fd());
+	var pid = two_names();
+	show_b("pid", pid > 0);
+	show("parts", parts());
+	show("with call", with_call());
+
+	# "volatile" without "reg": each read and write uses the memory.
+	var[volatile] v: int32 = 5;
+	v += 1;
+	var *p = &v;
+	*p = 40;
+	show("volatile", v:{int64});
+}

@@ -1,0 +1,4 @@
+# error: 3:6: error: 'const' is valid only for a global variable
+fun main() {
+	var[const] x: int32 = 1;
+}

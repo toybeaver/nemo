@@ -1,0 +1,161 @@
+fun classify(n: int32) int32 {
+	if n < 0 {
+		return -1;
+	} else if n == 0 {
+		return 0;
+	} else {
+		return 1;
+	}
+}
+
+fun collatz(n: int64) int64 {
+	var steps: int64 = 0;
+	for n != 1 {
+		if n % 2 == 0 { n /= 2; } else { n = 3 * n + 1; }
+		steps += 1;
+	}
+	return steps;
+}
+
+# The body has a "return" in a loop and after it.
+fun find(values: &int32[], wanted: int32) int64 {
+	for el, i = &values[..] {
+		if *el == wanted { return i:{int64}; }
+	}
+	return -1;
+}
+
+fun main() {
+	show("classify -5", classify(-5):{int64});
+	show("classify 0", classify(0):{int64});
+	show("classify 9", classify(9):{int64});
+	show("collatz 27", collatz(27));
+
+	# "for" with a condition.
+	var x = 100;
+	for x > 10 { x -= 7; }
+	show("while", x:{int64});
+
+	# "for" with a range. The end is not part of the range.
+	var total: int64 = 0;
+	for i = 0..10 { total += i:{int64}; }
+	show("range", total);
+	for i = 5..5 { total += 1000; }
+	for i = 7..3 { total += 1000; }
+	show("empty ranges", total);
+	var from: isize = -3;
+	total = 0;
+	for i = from..from + 6 { total += i:{int64} * i:{int64}; }
+	show("negative range", total);
+
+	# A change to the loop variable does not change the loop.
+	var count = 0;
+	for i = 0..5 {
+		i = 100;
+		count += 1;
+	}
+	show("variable changed", count:{int64});
+
+	# "for" over a slice, with and without the index.
+	var values = [3, 1, 4, 1, 5, 9, 2, 6];
+	var sum = 0;
+	for el = &values[..] { sum += *el; }
+	show("each", sum:{int64});
+	sum = 0;
+	for el, i = &values[2..6] { sum += *el * i:{int32}; }
+	show("each with index", sum:{int64});
+	for el = &values[3..3] { sum = -1; }
+	show("each empty", sum:{int64});
+	# The variable is a pointer to the element. A change to the variable
+	# does not change the loop.
+	var steps = 0;
+	for el = &values[..] {
+		el = &steps;
+		*el += 1;
+	}
+	show("pointer changed", steps:{int64});
+	show("array not changed", values[0]:{int64});
+	var copy = values;
+	for el = &copy[1..3] { *el += 100; }
+	show("element changed", (copy[0] + copy[1] + copy[2] + copy[3]):{int64});
+	for el, i = &copy[..] { copy[i] = *el + i:{int32}; }
+	show("index", (copy[0] + copy[7]):{int64});
+	show("find", find(&values[..], 9));
+	show("find nothing", find(&values[..], 7));
+
+	# "loop", "break" and "continue".
+	var n = 0;
+	var odd = 0;
+	loop {
+		n += 1;
+		if n > 20 { break; }
+		if n % 2 == 0 { continue; }
+		odd += n;
+	}
+	show("loop", odd:{int64});
+
+	# "continue" in each type of loop goes to the next step.
+	var kept = 0;
+	for i = 0..10 {
+		if i % 3 == 0 { continue; }
+		kept += 1;
+	}
+	show("continue in range", kept:{int64});
+	var w = 0;
+	kept = 0;
+	for w < 10 {
+		w += 1;
+		if w % 3 == 0 { continue; }
+		kept += 1;
+	}
+	show("continue in while", kept:{int64});
+
+	# Loops in loops. "break" stops only the inner loop.
+	var pairs = 0;
+	for i = 0..6 {
+		for j = 0..6 {
+			if j > i { break; }
+			pairs += 1;
+		}
+	}
+	show("nested", pairs:{int64});
+
+	# Variables with the same name in inner blocks.
+	var shadow = 1;
+	if shadow == 1 {
+		var shadow = 2;
+		shadow += 10;
+		if shadow == 12 {
+			var shadow = 3;
+			shadow += 100;
+		}
+		show("inner", shadow:{int64});
+	}
+	show("outer", shadow:{int64});
+
+	# Two variables that change places in each step.
+	var left = 1;
+	var right = 2;
+	for i = 0..5 {
+		var keep = left;
+		left = right;
+		right = keep;
+	}
+	show("swap in loop", (left * 10 + right):{int64});
+	var f0: int64 = 0;
+	var f1: int64 = 1;
+	for i = 0..50 {
+		var sum = f0 + f1;
+		f0 = f1;
+		f1 = sum;
+	}
+	show("fibonacci 50", f0);
+
+	# A variable that gets its value on two paths.
+	var path = 0;
+	if classify(-1) < 0 { path = 10; } else { path = 20; }
+	for i = 0..3 {
+		if i == 1 { path += 100; } else if i == 2 { path += 1000; }
+	}
+	show("paths", path:{int64});
+}

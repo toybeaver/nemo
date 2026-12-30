@@ -1,0 +1,4 @@
+# error: 3:7: error: unexpected 'x', expected '{'
+fun main() {
+	loop x { }
+}

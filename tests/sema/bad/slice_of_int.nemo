@@ -1,0 +1,5 @@
+# error: 4:12: error: cannot make a slice of int32
+fun main() {
+	var a = 1;
+	var s = &a[..];
+}

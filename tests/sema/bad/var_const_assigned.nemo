@@ -1,0 +1,5 @@
+# error: 4:2: error: cannot change 'limit', which is a constant
+var[const] limit: int32 = 1;
+fun main() {
+	limit = 2;
+}

@@ -1,0 +1,4 @@
+# error: 3:2: error: unexpected 'struct'
+fun main() {
+	struct Local { v: int32; }
+}

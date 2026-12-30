@@ -1,0 +1,5 @@
+# error: 4:4: error: operator '+' does not work on bool
+fun main() {
+	var b = true;
+	b += true;
+}

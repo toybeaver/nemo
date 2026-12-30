@@ -1,0 +1,63 @@
+fun main() {
+	var x = 7;
+	var y = 2;
+	var ok = true;
+
+	# Arithmetic. "$" is the power operator.
+	var sum = x + y;
+	var difference = x - y;
+	var product = x * y;
+	var quotient = x / y;
+	var remainder = x % y;
+	var power = x $ y;
+	var negative = -x;
+	var two_minus_minus_three = 2 - -3;
+	var grouped = (x + y) * 3;
+
+	# Bit operators, for number types only.
+	var bit_and = x & y;
+	var bit_or = x | y;
+	var bit_xor = x ^ y;
+	var bit_not = ~x;
+	var shifted_left = x << 2;
+	var shifted_right = x >> 1;
+
+	# Comparisons give a bool. They do not chain.
+	var less = x < y;
+	var greater = x > y;
+	var less_or_equal = x <= y;
+	var greater_or_equal = x >= y;
+	var equal = x == y;
+	var not_equal = x != y;
+
+	# Logic, for bool only.
+	var both = ok && less;
+	var one_of = ok || less;
+	var inverted = !ok;
+	var mixed = x $ y > 20 && !ok || x == 1;
+
+	# Assignment is a statement.
+	x = 1;
+	x += 2;
+	x -= 3;
+	x *= 4;
+	x /= 5;
+	x %= 6;
+	x $= 2;
+	x &= 0xFF;
+	x |= 0x10;
+	x ^= 1;
+	x <<= 2;
+	x >>= 1;
+
+	# A cast changes the type: expression:{type}.
+	var wide: int64 = 20;
+	x = y + wide:{int32} - 30 $ y / 10;
+	var letter: char = 'A';
+	var code: int32 = letter:{int32};
+	var real: float32 = code:{float32};
+
+	# "sizeof" and "alignof" take an expression or a type name.
+	var size = sizeof x + sizeof int64;
+	var alignment = alignof wide + alignof float64;
+}

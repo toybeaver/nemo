@@ -1,0 +1,4 @@
+# error: 3:9: error: unexpected ')'
+fun main() {
+	f(1, 2,);
+}

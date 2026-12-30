@@ -1,0 +1,5 @@
+# error: 4:19: error: expected fun()[], found fun(int32)[]
+fun f(a: int32) { }
+fun main() {
+	var g: fun()[] = f;
+}
